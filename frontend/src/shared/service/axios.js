@@ -1,8 +1,10 @@
-import axios from 'axios';
+import axios from "axios";
 
-export const TOKEN_KEY = 'edunexus_token';
+export const TOKEN_KEY = "token";
 
-const api = axios.create({ baseURL: import.meta.env.VITE_API_URL });
+const baseURL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+
+const api = axios.create({ baseURL });
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY);
@@ -10,19 +12,9 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Success: server ka JSON body (r.data) return hota hai => { success, data, ... }
 api.interceptors.response.use(
-  (res) => (res.config.responseType === 'blob' ? res : res.data),
-  (err) => {
-    const message =
-      err.response?.data?.message ||
-      (err.code === 'ERR_NETWORK' ? 'Cannot reach the server. Is the backend running?' : err.message);
-    if (err.response?.status === 401 && !window.location.pathname.startsWith('/login')) {
-      localStorage.removeItem(TOKEN_KEY);
-      window.location.href = '/login';
-    }
-    return Promise.reject(new Error(message));
-  }
+  (res) => res.data,
+  (err) => Promise.reject(err.response?.data || err),
 );
 
 export default api;
