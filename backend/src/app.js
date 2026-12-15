@@ -1,3 +1,5 @@
+import path from "path";
+import { fileURLToPath } from "url";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -12,12 +14,32 @@ import facultyRoutes from "./routes/faculty.routes.js";
 import studentRoutes from "./routes/student.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
 
-const app = express();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const CLIENT_DIST = path.resolve(__dirname, "../public/dist");
 
-app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+// CLIENT_URL = comma separated frontend origins (env se), localhost hamesha allowed
+const allowedOrigins = [
+  "http://localhost:5173",
+  ...env.clientUrl.split(",").map((o) => o.trim().replace(/\/+$/, "")),
+].filter(Boolean);
+
+const app = express();
+app.set("trust proxy", 1); // Render proxy ke peeche sahi client IP
+
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+        "img-src": ["'self'", "data:", "https:"], // ImageKit images
+      },
+    },
+  }),
+);
 app.use(
   cors({
-    origin: ["http://localhost:5173", ""],
+    origin: (origin, cb) => cb(null, !origin || allowedOrigins.includes(origin)),
     credentials: true,
   }),
 );
@@ -36,6 +58,12 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/faculty", facultyRoutes);
 app.use("/api/student", studentRoutes);
 app.use("/api/notifications", notificationRoutes);
+
+// Frontend build + React Router refresh support
+app.use(express.static(CLIENT_DIST));
+app.get(/^\/(?!api\/|uploads\/).*/, (req, res, next) =>
+  res.sendFile(path.join(CLIENT_DIST, "index.html"), (err) => err && next()),
+);
 
 app.use(notFound);
 app.use(errorHandler);

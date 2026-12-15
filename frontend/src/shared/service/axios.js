@@ -1,20 +1,42 @@
+
 import axios from "axios";
 
-export const TOKEN_KEY = "token";
+export const TOKEN_KEY = "edunexus_token";
 
-const baseURL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
-
-const api = axios.create({ baseURL });
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+  withCredentials: true,
+});
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY);
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
   return config;
 });
 
 api.interceptors.response.use(
-  (res) => res.data,
-  (err) => Promise.reject(err.response?.data || err),
+  (res) => (res.config.responseType === "blob" ? res : res.data),
+  (err) => {
+    const message =
+      err.response?.data?.message ||
+      (err.code === "ERR_NETWORK"
+        ? "Cannot reach the server. Is the backend running?"
+        : err.message);
+
+    if (
+      err.response?.status === 401 &&
+      !window.location.pathname.startsWith("/login")
+    ) {
+      localStorage.removeItem(TOKEN_KEY);
+      window.location.href = "/login";
+    }
+
+    return Promise.reject(new Error(message));
+  }
 );
 
 export default api;
