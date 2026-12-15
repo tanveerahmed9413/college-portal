@@ -4,7 +4,7 @@ Roles: Admin, Teacher, Student. The teacher panel uses the role name `faculty` i
 
 ## Setup
 
-Needs Node.js 18+ and MongoDB (local or Atlas).
+Needs Node.js 18+ and MongoDB .
 
 ```bash
 # 1) Backend
