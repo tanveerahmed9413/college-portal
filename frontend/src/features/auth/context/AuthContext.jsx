@@ -1,6 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { TOKEN_KEY } from '../../../shared/service/axios';
-import { getMe, loginRequest } from '../service/auth.api';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { TOKEN_KEY } from "../../../shared/service/axios";
+import { getMe, loginRequest } from "../service/auth.api";
 
 const AuthContext = createContext(null);
 
@@ -34,11 +41,16 @@ export function AuthProvider({ children }) {
   };
 
   const can = useCallback(
-    (permission) => !!user && (user.permissions.includes('*') || user.permissions.includes(permission)),
-    [user]
+    (permission) =>
+      !!user &&
+      (user.permissions.includes("*") || user.permissions.includes(permission)),
+    [user],
   );
 
-  const value = useMemo(() => ({ user, loading, login, logout, refresh, can }), [user, loading, refresh, can]);
+  const value = useMemo(
+    () => ({ user, loading, login, logout, refresh, can }),
+    [user, loading, refresh, can],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

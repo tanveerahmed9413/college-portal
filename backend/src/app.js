@@ -17,7 +17,7 @@ const app = express();
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(
   cors({
-    origin: ["http://localhost:5173", "https://college-portal-ek1q.onrender.com"],
+    origin: ["http://localhost:5173", ""],
     credentials: true,
   }),
 );

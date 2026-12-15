@@ -1,60 +1,72 @@
-import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import { useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import {
-  CalendarCheck, Eye, EyeOff, GraduationCap, Lock, Mail,
-  ShieldCheck, Users, CheckCircle2, ArrowRight, Sparkles,
-} from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { Spinner } from '../../../shared/components/Loader';
+  CalendarCheck,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Lock,
+  Mail,
+  ShieldCheck,
+  Users,
+  CheckCircle2,
+  ArrowRight,
+  Sparkles,
+} from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { Spinner } from "../../../shared/components/Loader";
 
 const DEMO = [
   {
-    role: 'Admin',
-    email: 'admin@college.edu',
-    password: 'Admin@123',
+    role: "Admin",
+    email: "admin@college.edu",
+    password: "Admin@123",
     icon: ShieldCheck,
     tone: {
-      active: 'bg-indigo-500 text-white ring-indigo-500 shadow-sm shadow-indigo-200',
-      banner: 'bg-indigo-50 text-indigo-700 ring-indigo-100',
-      input: 'ring-2 ring-indigo-300 bg-indigo-50/50',
-      iconBg: 'bg-indigo-50 text-indigo-500 ring-indigo-100',
+      active:
+        "bg-indigo-500 text-white ring-indigo-500 shadow-sm shadow-indigo-200",
+      banner: "bg-indigo-50 text-indigo-700 ring-indigo-100",
+      input: "ring-2 ring-indigo-300 bg-indigo-50/50",
+      iconBg: "bg-indigo-50 text-indigo-500 ring-indigo-100",
     },
   },
   {
-    role: 'Teacher',
-    email: 'faculty@college.edu',
-    password: 'Faculty@123',
+    role: "Teacher",
+    email: "faculty@college.edu",
+    password: "Faculty@123",
     icon: Users,
     tone: {
-      active: 'bg-violet-500 text-white ring-violet-500 shadow-sm shadow-violet-200',
-      banner: 'bg-violet-50 text-violet-700 ring-violet-100',
-      input: 'ring-2 ring-violet-300 bg-violet-50/50',
-      iconBg: 'bg-violet-50 text-violet-500 ring-violet-100',
+      active:
+        "bg-violet-500 text-white ring-violet-500 shadow-sm shadow-violet-200",
+      banner: "bg-violet-50 text-violet-700 ring-violet-100",
+      input: "ring-2 ring-violet-300 bg-violet-50/50",
+      iconBg: "bg-violet-50 text-violet-500 ring-violet-100",
     },
   },
   {
-    role: 'Student',
-    email: 'student@college.edu',
-    password: 'Student@123',
+    role: "Student",
+    email: "student@college.edu",
+    password: "Student@123",
     icon: GraduationCap,
     tone: {
-      active: 'bg-emerald-500 text-white ring-emerald-500 shadow-sm shadow-emerald-200',
-      banner: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
-      input: 'ring-2 ring-emerald-300 bg-emerald-50/50',
-      iconBg: 'bg-emerald-50 text-emerald-500 ring-emerald-100',
+      active:
+        "bg-emerald-500 text-white ring-emerald-500 shadow-sm shadow-emerald-200",
+      banner: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+      input: "ring-2 ring-emerald-300 bg-emerald-50/50",
+      iconBg: "bg-emerald-50 text-emerald-500 ring-emerald-100",
     },
   },
 ];
 
 const inputBase =
-  'w-full rounded-xl bg-white px-9 py-3 text-sm text-slate-700 ring-1 ring-slate-200 transition-all placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:opacity-60';
+  "w-full rounded-xl bg-white px-9 py-3 text-sm text-slate-700 ring-1 ring-slate-200 transition-all placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:opacity-60";
 
 export default function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [demo, setDemo] = useState(null); // selected demo role name
@@ -74,7 +86,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const u = await login(email, password);
-      toast.success(`Welcome back, ${u.name.split(' ')[0]}!`);
+      toast.success(`Welcome back, ${u.name.split(" ")[0]}!`);
       navigate(`/${u.role}/dashboard`, { replace: true });
     } catch (err) {
       toast.error(err.message);
@@ -83,8 +95,8 @@ export default function LoginPage() {
     }
   };
 
-  const emailInputClass = `${inputBase} pl-10 ${selectedDemo ? selectedDemo.tone.input : ''}`;
-  const passwordInputClass = `${inputBase} px-10 ${selectedDemo ? selectedDemo.tone.input : ''}`;
+  const emailInputClass = `${inputBase} pl-10 ${selectedDemo ? selectedDemo.tone.input : ""}`;
+  const passwordInputClass = `${inputBase} px-10 ${selectedDemo ? selectedDemo.tone.input : ""}`;
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
@@ -97,7 +109,9 @@ export default function LoginPage() {
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20 backdrop-blur">
             <GraduationCap size={24} />
           </div>
-          <span className="text-xl font-extrabold tracking-tight">EduNexus</span>
+          <span className="text-xl font-extrabold tracking-tight">
+            EduNexus
+          </span>
         </div>
 
         <div className="relative max-w-md animate-fade-up">
@@ -110,15 +124,15 @@ export default function LoginPage() {
             Three smart panels.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-indigo-200">
-            Admin, faculty aur students — sabke liye role based access. Attendance, fees,
-            assignments, timetable aur reports ek hi jagah.
+            Admin, faculty aur students — sabke liye role based access.
+            Attendance, fees, assignments, timetable aur reports ek hi jagah.
           </p>
 
           <div className="mt-8 space-y-3">
             {[
-              [CalendarCheck, 'Daily attendance with correction workflow'],
-              [ShieldCheck, 'Permission based access + full audit trail'],
-              [Users, 'Assignments, marks and performance tracking'],
+              [CalendarCheck, "Daily attendance with correction workflow"],
+              [ShieldCheck, "Permission based access + full audit trail"],
+              [Users, "Assignments, marks and performance tracking"],
             ].map(([Icon, text]) => (
               <div
                 key={text}
@@ -168,7 +182,8 @@ export default function LoginPage() {
               className={`mt-5 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold ring-1 ${selectedDemo.tone.banner}`}
             >
               <CheckCircle2 size={14} className="shrink-0" />
-              {selectedDemo.role} demo credentials filled — click Sign in to continue
+              {selectedDemo.role} demo credentials filled — click Sign in to
+              continue
             </div>
           )}
 
@@ -215,7 +230,7 @@ export default function LoginPage() {
                 />
                 <input
                   id="password"
-                  type={show ? 'text' : 'password'}
+                  type={show ? "text" : "password"}
                   required
                   className={passwordInputClass}
                   placeholder="••••••••"
@@ -281,12 +296,12 @@ export default function LoginPage() {
                     className={`flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-xs font-semibold ring-1 transition-all ${
                       active
                         ? d.tone.active
-                        : 'bg-white text-slate-600 ring-slate-100 hover:bg-slate-50 hover:ring-slate-200'
+                        : "bg-white text-slate-600 ring-slate-100 hover:bg-slate-50 hover:ring-slate-200"
                     }`}
                   >
                     <span
                       className={`flex h-8 w-8 items-center justify-center rounded-xl ring-1 ${
-                        active ? 'bg-white/20 ring-white/30' : d.tone.iconBg
+                        active ? "bg-white/20 ring-white/30" : d.tone.iconBg
                       }`}
                     >
                       <Icon size={15} />
@@ -298,7 +313,8 @@ export default function LoginPage() {
             </div>
 
             <p className="mt-3 text-center text-[11px] text-slate-400">
-              Ek role choose karte hi uske demo credentials form me bhar jaate hain.
+              Ek role choose karte hi uske demo credentials form me bhar jaate
+              hain.
             </p>
           </div>
         </div>
