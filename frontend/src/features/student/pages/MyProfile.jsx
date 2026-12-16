@@ -69,7 +69,7 @@ export default function MyProfile() {
   const quickStats = [
     { label: 'Roll No', value: s.rollNo, icon: Hash },
     { label: 'Semester', value: s.semester, icon: BookOpen },
-    { label: 'Section', value: s.section, icon: Users },
+    // { label: 'Section', value: s.section, icon: Users },
   ];
 
   const contactTiles = [
@@ -112,7 +112,7 @@ export default function MyProfile() {
         </div>
 
         {/* quick stat tiles */}
-        <div className="relative mt-6 grid grid-cols-3 gap-3">
+        <div className="relative mt-6 grid grid-cols-2 gap-6">
           {quickStats.map(({ label, value, icon: Icon }) => (
             <div
               key={label}

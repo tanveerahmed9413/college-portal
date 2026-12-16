@@ -1,41 +1,71 @@
-# EduNexus: College Management System (MERN)
+# 🏫 EduNexus – College Management System
 
-Roles: Admin, Teacher, Student. The teacher panel uses the role name `faculty` inside the database and the API (`/api/faculty/...`), but everything on screen says Teacher.
+### A Smart College Management Platform | MERN Stack Project
 
-## Setup
+EduNexus is a full-stack College Management System designed to simplify and digitize college operations. It provides separate dashboards and functionalities for **Admin, Faculty, and Students**, making academic management more organized, efficient, and accessible.
 
-Needs Node.js 18+ and MongoDB .
+🌐 **Live Demo:** https://college-portal-aziw.onrender.com/
 
-```bash
-# 1) Backend
-cd backend
-npm install
-cp .env.example .env      # set MONGO_URI and JWT_SECRET
-npm run seed              # demo data (deletes old data)
-npm run dev               # http://localhost:5000
+💻 **GitHub Repository:** https://github.com/tanveerahmed9413/college-portal
 
-# 2) Frontend (new terminal)
-cd frontend
-npm install
-npm run dev               # http://localhost:5173
-```
+---
 
-## Demo logins
+## 🚀 Key Features
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@college.edu | Admin@123 |
-| Teacher | faculty@college.edu | Faculty@123 |
-| Student | student@college.edu | Student@123 |
+### 👨‍💼 Admin Dashboard
+- Manage students and faculty.
+- Manage user accounts and roles.
+- Oversee college activities.
+- Access centralized management features.
 
-## Optional services (backend/.env)
+### 👨‍🏫 Faculty Dashboard
+- Dedicated faculty dashboard.
+- Manage lecture-related activities.
+- Review student attendance submissions.
+- Accept or reject attendance requests.
 
-- **Forgot password (OTP)**: fill `SMTP_USER`, `SMTP_PASS` (Gmail App Password). Empty = the OTP is printed in the backend terminal.
-- **ImageKit** (file uploads): fill the 3 `IMAGEKIT_*` keys. Empty = files are saved in `backend/uploads`.
+### 🎓 Student Dashboard
+- Personalized student dashboard.
+- Access academic information.
+- Mark lecture-wise attendance.
+- Track attendance-related information.
 
-## Folder structure
 
-```
+
+---
+
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| React.js | Frontend Development |
+| JavaScript | Application Logic |
+| Tailwind CSS | UI Styling |
+| Node.js | Backend Runtime |
+| Express.js | Backend Framework |
+| MongoDB | Database |
+| Mongoose | Database Modeling |
+| REST APIs | Client-Server Communication |
+| Git & GitHub | Version Control |
+| Render | Deployment |
+
+---
+
+## 👥 User Roles
+
+| Role | Access |
+|---|---|
+| Admin | College and user management |
+| Faculty | Lecture management and attendance verification |
+| Student | Student dashboard and attendance submission |
+
+---
+
+## 📂 Project Structure
+
+
+college-portal/
+
 backend/src
   config/        env, db, permissions
   services/      mail.service, imagekit.service, storage.service   (third party code)
@@ -57,5 +87,91 @@ frontend/src
   shared/      components, hooks, service (axios, notification api)
   utils/       format, file, navConfig
 ```
+└── README.md
+---
 
-Every `service/*.api.js` file holds the API calls of that feature. Simple list/add/edit/delete pages use the shared `CrudPage` component with just an endpoint.
+## ⚙️ Installation & Setup
+
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/tanveerahmed9413/college-portal.git
+```
+
+### 2. Navigate to Project
+
+```bash
+cd college-portal
+```
+
+### 3. Install Backend Dependencies
+
+```bash
+cd backend
+npm install
+```
+
+### 4. Install Frontend Dependencies
+
+```bash
+cd ../frontend
+npm install
+```
+
+### 5. Configure Environment Variables
+
+Create `.env` files according to the backend and frontend configuration.
+
+Example backend variables:
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secret_key
+```
+
+Frontend:
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+### 6. Run the Application
+
+Start the backend and frontend in separate terminals using their configured npm scripts.
+
+```bash
+npm run dev
+```
+
+---
+
+## 🎯 Project Objective
+
+The main objective of EduNexus is to create a centralized digital platform that reduces manual college management work and improves coordination between administrators, faculty members, and students.
+
+The platform focuses on:
+
+- Digital college administration.
+- Better student-faculty coordination.
+- Location-based attendance management.
+- Lecture-wise attendance tracking.
+- Simplified academic workflows.
+
+---
+
+
+## 👨‍💻 Developed By
+
+**Tanveer Ahmed**
+
+BCA Final-Year Student | Full Stack Developer | MERN Stack Developer
+
+- GitHub: https://github.com/tanveerahmed9413
+- LinkedIn: https://linkedin.com/in/tanveerahmed9413/
+
+---
+
+⭐ If you like this project, don't forget to give it a star!
+
+**EduNexus – Making College Management Smarter.**
