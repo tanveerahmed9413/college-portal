@@ -5,6 +5,8 @@ import EmptyState from '../../../shared/components/EmptyState';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate } from '../../../utils/format';
 import { fileUrl } from '../../../utils/file';
+import Pagination from '../../../shared/components/Pagination';
+import usePagination from '../../../shared/hooks/usePagination';
 
 const TONES = [
   { soft: 'bg-indigo-50', chip: 'bg-indigo-100/70 text-indigo-700', icon: 'text-indigo-500', ring: 'ring-indigo-100', glow: 'from-indigo-100/60' },
@@ -27,6 +29,7 @@ export default function StudyMaterials() {
   const { data, loading } = useFetch('/student/materials', subject ? { subject } : {});
 
   const list = data || [];
+  const pg = usePagination(list, 9);
   const subjectList = subjects || [];
   const activeSubject = subjectList.find((s) => s._id === subject);
 
@@ -106,7 +109,7 @@ export default function StudyMaterials() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {list.map((m) => {
+          {pg.items.map((m) => {
             const t = toneFor(m.subject?._id || m._id);
             return (
               <article
@@ -178,6 +181,8 @@ export default function StudyMaterials() {
           })}
         </div>
       )}
+
+      {!loading && <Pagination {...pg} className="rounded-3xl border" />}
     </div>
   );
 }

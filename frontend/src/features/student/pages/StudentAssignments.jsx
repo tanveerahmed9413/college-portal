@@ -9,6 +9,8 @@ import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate } from '../../../utils/format';
 import { submitAssignment } from '../service/student.api';
 import { fileUrl } from '../../../utils/file';
+import Pagination from '../../../shared/components/Pagination';
+import usePagination from '../../../shared/hooks/usePagination';
 
 const statusOf = (a) =>
   a.submission ? a.submission.status : new Date(a.dueDate) < new Date() ? 'overdue' : 'pending';
@@ -57,6 +59,8 @@ export default function StudentAssignments() {
     if (tab === 'graded') return rows.filter((a) => a.submission?.status === 'graded');
     return rows;
   }, [rows, tab]);
+
+  const pg = usePagination(list, 6);
 
   const open = (a) => {
     setTarget(a);
@@ -163,7 +167,7 @@ export default function StudentAssignments() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {list.map((a) => {
+          {pg.items.map((a) => {
             const st = statusOf(a);
             const sub = a.submission;
             const tone = toneFor(a.subject?._id || a._id);
@@ -261,6 +265,8 @@ export default function StudentAssignments() {
           })}
         </div>
       )}
+
+      {!loading && <Pagination {...pg} className="rounded-3xl border" />}
 
       <Modal
         open={!!target}

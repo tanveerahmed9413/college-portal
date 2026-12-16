@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { GraduationCap, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../features/auth/context/AuthContext';
 import { NAV, ROLE_LABEL } from '../utils/navConfig';
-import { initials } from '../utils/format';
+import Avatar from '../shared/components/Avatar';
+import AvatarUploader from '../shared/components/AvatarUploader';
 import NotificationBell from './NotificationBell';
+import { SectionLoader } from '../shared/components/Loader';
 
 export default function DashboardLayout() {
   const { user, logout, can } = useAuth();
@@ -51,7 +53,7 @@ export default function DashboardLayout() {
 
       <div className="m-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-bold text-white">{initials(user.name)}</div>
+          <AvatarUploader size="sm" compact />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-white">{user.name}</p>
             <p className="truncate text-xs text-slate-400">{user.email}</p>
@@ -94,7 +96,7 @@ export default function DashboardLayout() {
           <div className="flex items-center gap-2">
             <NotificationBell role={user.role} />
             <div className="hidden items-center gap-2.5 border-l border-slate-100 pl-3 sm:flex">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-xs font-bold text-white">{initials(user.name)}</div>
+              <Avatar name={user.name} src={user.avatar} size="sm" />
               <div className="leading-tight">
                 <p className="text-sm font-semibold text-slate-800">{user.name}</p>
                 <p className="text-xs capitalize text-slate-500">{user.role}</p>
@@ -104,7 +106,10 @@ export default function DashboardLayout() {
         </header>
 
         <main className="mx-auto max-w-7xl p-4 sm:p-8">
-          <Outlet />
+          {/* sidebar/header bane rahte hain, sirf page ka chunk load hota hai */}
+          <Suspense fallback={<SectionLoader />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

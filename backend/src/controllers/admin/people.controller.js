@@ -9,10 +9,13 @@ import Notification from '../../models/Notification.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { httpError } from '../../utils/httpError.js';
 import { cleanBody } from '../../utils/clean.js';
+import { deleteLocalFile } from '../../services/storage.service.js';
+
+const escapeRx = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Student aur Faculty dono "User + Profile" pattern follow karte hain, isliye ek factory.
-const userProfileCrud = ({ Profile, role, populate = [], defaultPassword, onRemove }) => {
-  const userSelect = 'name email phone isActive lastLogin';
+const userProfileCrud = ({ Profile, role, populate = [], defaultPassword, onRemove, searchFields = [] }) => {
+  const userSelect = 'name email phone avatar isActive lastLogin';
   const load = (query) => {
     query.populate({ path: 'user', select: userSelect });
     populate.forEach((p) => query.populate(p));
@@ -29,6 +32,23 @@ const userProfileCrud = ({ Profile, role, populate = [], defaultPassword, onRemo
       for (const [key, value] of Object.entries(req.query)) {
         if (value !== '' && Profile.schema.path(key)) filter[key] = value;
       }
+
+      // ?page=1&limit=10&search=text -> server side pagination + search (user ka name/email/phone + profile fields)
+      if (req.query.page) {
+        const search = String(req.query.search || '').trim();
+        if (search) {
+          const rx = new RegExp(escapeRx(search), 'i');
+          const users = await User.find({ role, $or: [{ name: rx }, { email: rx }, { phone: rx }] }).select('_id').lean();
+          filter.$or = [{ user: { $in: users.map((u) => u._id) } }, ...searchFields.map((f) => ({ [f]: rx }))];
+        }
+        const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 100);
+        const total = await Profile.countDocuments(filter);
+        const pages = Math.max(1, Math.ceil(total / limit));
+        const page = Math.min(Math.max(Number(req.query.page) || 1, 1), pages);
+        const data = await load(Profile.find(filter).sort('-createdAt').skip((page - 1) * limit).limit(limit));
+        return res.json({ success: true, count: data.length, total, page, pages, limit, data });
+      }
+
       const data = await load(Profile.find(filter).sort('-createdAt').limit(2000));
       res.json({ success: true, count: data.length, data });
     }),
@@ -75,6 +95,31 @@ const userProfileCrud = ({ Profile, role, populate = [], defaultPassword, onRemo
       res.json({ success: true, message: `${role} updated`, data: await load(Profile.findById(doc._id)) });
     }),
 
+    // Admin kisi bhi student/faculty ki photo set kare: PUT /:id/avatar (multipart, field "avatar")
+    setAvatar: asyncHandler(async (req, res) => {
+      const doc = await Profile.findById(req.params.id);
+      if (!doc) throw httpError(404, `${role} not found`);
+      const user = await User.findById(doc.user);
+      if (!user) throw httpError(404, 'User account not found');
+      const old = user.avatar;
+      user.avatar = req.file.url;
+      await user.save();
+      deleteLocalFile(old);
+      res.json({ success: true, message: 'Photo updated', data: await load(Profile.findById(doc._id)) });
+    }),
+
+    removeAvatar: asyncHandler(async (req, res) => {
+      const doc = await Profile.findById(req.params.id);
+      if (!doc) throw httpError(404, `${role} not found`);
+      const user = await User.findById(doc.user);
+      if (!user) throw httpError(404, 'User account not found');
+      const old = user.avatar;
+      user.avatar = undefined;
+      await user.save();
+      deleteLocalFile(old);
+      res.json({ success: true, message: 'Photo removed', data: await load(Profile.findById(doc._id)) });
+    }),
+
     remove: asyncHandler(async (req, res) => {
       const doc = await Profile.findById(req.params.id);
       if (!doc) throw httpError(404, `${role} not found`);
@@ -92,6 +137,7 @@ export const studentsController = userProfileCrud({
   role: 'student',
   populate: [{ path: 'course', select: 'name code' }],
   defaultPassword: 'Student@123',
+  searchFields: ['rollNo'],
   onRemove: async (student) => {
     await Promise.all([
       Fee.deleteMany({ student: student._id }),
@@ -106,6 +152,7 @@ export const facultyController = userProfileCrud({
   role: 'faculty',
   populate: [{ path: 'department', select: 'name code' }],
   defaultPassword: 'Faculty@123',
+  searchFields: ['employeeId'],
   onRemove: async (faculty) => {
     await Subject.updateMany({ faculty: faculty._id }, { $unset: { faculty: 1 } });
   },

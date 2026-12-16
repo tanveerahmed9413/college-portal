@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { get } from '../../utils/format';
 import { SectionLoader } from './Loader';
 import EmptyState from './EmptyState';
+import Pagination from './Pagination';
 
 /**
  * columns: [{ key, label, render?(row), className? }]
@@ -21,22 +22,36 @@ export default function DataTable({
   emptyTitle = 'No records found',
   emptyText,
   rowClass,
+  server, // server side mode: { page, pages, total, pageSize, onPage, onPageSize, search, onSearch }
 }) {
-  const [q, setQ] = useState('');
+  const [localQ, setLocalQ] = useState('');
   const [page, setPage] = useState(1);
+  const [size, setSize] = useState(pageSize);
+
+  const q = server ? server.search : localQ;
+  const setQ = server ? server.onSearch : setLocalQ;
 
   const filtered = useMemo(() => {
+    if (server) return rows; // server pehle hi filter + paginate kar chuka hai
     const s = q.trim().toLowerCase();
     if (!s || !searchKeys.length) return rows;
     return rows.filter((r) =>
       searchKeys.some((k) => String(get(r, k) ?? '').toLowerCase().includes(s))
     );
-  }, [rows, q, searchKeys]);
+  }, [rows, q, searchKeys, server]);
 
-  useEffect(() => setPage(1), [q, rows.length]);
+  useEffect(() => setPage(1), [q, rows.length, size]);
 
-  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const slice = filtered.slice((page - 1) * pageSize, page * pageSize);
+  const pages = Math.max(1, Math.ceil(filtered.length / size));
+  const slice = server ? filtered : filtered.slice((page - 1) * size, page * size);
+  const pager = server || {
+    page: Math.min(page, pages),
+    pages,
+    total: filtered.length,
+    pageSize: size,
+    onPage: setPage,
+    onPageSize: setSize,
+  };
   const showBar = searchKeys.length > 0 || toolbar;
 
   return (
@@ -128,35 +143,7 @@ export default function DataTable({
         </div>
       )}
 
-      {!loading && filtered.length > pageSize && (
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/40 px-4 py-3 text-xs text-slate-500">
-          <span className="font-medium">
-            {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, filtered.length)} of{' '}
-            {filtered.length}
-          </span>
-          <div className="flex items-center gap-1">
-            <button
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white hover:text-indigo-600 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40"
-              disabled={page === 1}
-              onClick={() => setPage((p) => p - 1)}
-              title="Previous"
-            >
-              <ChevronLeft size={15} />
-            </button>
-            <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-100">
-              {page} / {pages}
-            </span>
-            <button
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white hover:text-indigo-600 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40"
-              disabled={page === pages}
-              onClick={() => setPage((p) => p + 1)}
-              title="Next"
-            >
-              <ChevronRight size={15} />
-            </button>
-          </div>
-        </div>
-      )}
+      {!loading && filtered.length > 0 && <Pagination {...pager} sizes={[10, 25, 50]} />}
     </div>
   );
 }

@@ -9,6 +9,13 @@ export default function TeacherManagement() {
 
   const fields = [
     {
+      name: 'photo',
+      label: 'Profile photo',
+      type: 'image',
+      full: true,
+      existing: (row) => row?.user?.avatar,
+    },
+    {
       name: 'name',
       label: 'Full name',
       required: true,
@@ -89,7 +96,7 @@ export default function TeacherManagement() {
     {
       key: 'user.name',
       label: 'Faculty',
-      render: (r) => <PersonCell name={r.user?.name} sub={r.user?.email} tone="violet" />,
+      render: (r) => <PersonCell name={r.user?.name} sub={r.user?.email} src={r.user?.avatar} tone="violet" />,
     },
     {
       key: 'department.name',
@@ -156,6 +163,7 @@ export default function TeacherManagement() {
       fields={fields}
       toForm={toForm}
       modalSize="lg"
+      serverPaging
       searchKeys={['employeeId', 'user.name', 'user.email', 'department.name']}
       searchPlaceholder="Search by name, emp ID, email..."
       filters={[{ name: 'department', label: 'Department', options: departments }]}

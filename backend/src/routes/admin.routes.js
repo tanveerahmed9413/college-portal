@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { protect, authorize } from '../middleware/auth.middleware.js';
 import { auditTrail } from '../middleware/audit.middleware.js';
+import { upload } from '../middleware/upload.middleware.js';
 import { getDashboard } from '../controllers/admin/dashboard.controller.js';
 import { studentsController, facultyController } from '../controllers/admin/people.controller.js';
 import { departmentsController, coursesController, subjectsController } from '../controllers/admin/academics.controller.js';
@@ -22,6 +23,12 @@ const mountCrud = (path, c) => {
 };
 
 router.get('/dashboard', getDashboard);
+
+// Admin se student / faculty ki profile photo (multipart, field "avatar")
+router.put('/students/:id/avatar', upload.image('avatar'), studentsController.setAvatar);
+router.delete('/students/:id/avatar', studentsController.removeAvatar);
+router.put('/faculty/:id/avatar', upload.image('avatar'), facultyController.setAvatar);
+router.delete('/faculty/:id/avatar', facultyController.removeAvatar);
 
 mountCrud('/students', studentsController);
 mountCrud('/faculty', facultyController);

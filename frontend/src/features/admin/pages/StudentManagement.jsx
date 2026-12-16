@@ -18,6 +18,13 @@ export default function StudentManagement() {
 
   const fields = [
     {
+      name: 'photo',
+      label: 'Profile photo',
+      type: 'image',
+      full: true,
+      existing: (row) => row?.user?.avatar,
+    },
+    {
       name: 'name',
       label: 'Full name',
       required: true,
@@ -120,7 +127,7 @@ export default function StudentManagement() {
     {
       key: 'user.name',
       label: 'Student',
-      render: (r) => <PersonCell name={r.user?.name} sub={r.user?.email} />,
+      render: (r) => <PersonCell name={r.user?.name} sub={r.user?.email} src={r.user?.avatar} />,
     },
     {
       key: 'course',
@@ -183,6 +190,7 @@ export default function StudentManagement() {
       fields={fields}
       toForm={toForm}
       modalSize="lg"
+      serverPaging
       searchKeys={['rollNo', 'user.name', 'user.email', 'user.phone']}
       searchPlaceholder="Search by name, roll no, email..."
       filters={[

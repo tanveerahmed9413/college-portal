@@ -6,6 +6,15 @@ export const loginRequest = (data) =>
 export const getMe = () =>
   api.get("/auth/me");
 
+// Profile photo: file = File object from <input type="file">
+export const uploadAvatar = (file) => {
+  const fd = new FormData();
+  fd.append('avatar', file);
+  return api.put("/auth/avatar", fd);
+};
+
+export const removeAvatar = () => api.delete("/auth/avatar");
+
 export const changePassword = (data) =>
   api.put("/auth/password", data);
 

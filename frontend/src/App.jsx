@@ -1,50 +1,53 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './features/auth/context/AuthContext';
 import ProtectedRoute from './shared/components/ProtectedRoute';
 import DashboardLayout from './layout/DashboardLayout';
 import { PageLoader } from './shared/components/Loader';
-import LoginPage from './features/auth/pages/LoginPage';
-import ForgotPassword from './features/auth/pages/ForgotPassword';
+
+// Auth
+const LoginPage = lazy(() => import('./features/auth/pages/LoginPage'));
+const ForgotPassword = lazy(() => import('./features/auth/pages/ForgotPassword'));
 
 // Admin
-import AdminDashboard from './features/admin/pages/AdminDashboard';
-import StudentManagement from './features/admin/pages/StudentManagement';
-import TeacherManagement from './features/admin/pages/TeacherManagement';
-import DepartmentsCourses from './features/admin/pages/DepartmentsCourses';
-import AttendanceManagement from './features/admin/pages/AttendanceManagement';
-import FeesManagement from './features/admin/pages/FeesManagement';
-import NoticeManagement from './features/admin/pages/NoticeManagement';
-import TimetableManagement from './features/admin/pages/TimetableManagement';
-import ReportsAnalytics from './features/admin/pages/ReportsAnalytics';
-import RolesPermissions from './features/admin/pages/RolesPermissions';
-import SettingsAudit from './features/admin/pages/SettingsAudit';
+const AdminDashboard = lazy(() => import('./features/admin/pages/AdminDashboard'));
+const StudentManagement = lazy(() => import('./features/admin/pages/StudentManagement'));
+const TeacherManagement = lazy(() => import('./features/admin/pages/TeacherManagement'));
+const DepartmentsCourses = lazy(() => import('./features/admin/pages/DepartmentsCourses'));
+const AttendanceManagement = lazy(() => import('./features/admin/pages/AttendanceManagement'));
+const FeesManagement = lazy(() => import('./features/admin/pages/FeesManagement'));
+const NoticeManagement = lazy(() => import('./features/admin/pages/NoticeManagement'));
+const TimetableManagement = lazy(() => import('./features/admin/pages/TimetableManagement'));
+const ReportsAnalytics = lazy(() => import('./features/admin/pages/ReportsAnalytics'));
+const RolesPermissions = lazy(() => import('./features/admin/pages/RolesPermissions'));
+const SettingsAudit = lazy(() => import('./features/admin/pages/SettingsAudit'));
 
 // Faculty
-import TeacherDashboard from './features/teacher/pages/TeacherDashboard';
-import ClassStudents from './features/teacher/pages/ClassStudents';
-import MarkAttendance from './features/teacher/pages/MarkAttendance';
-import CorrectionRequests from './features/teacher/pages/CorrectionRequests';
-import TeacherAssignments from './features/teacher/pages/TeacherAssignments';
-import AssignmentSubmissions from './features/teacher/pages/AssignmentSubmissions';
-import InternalMarks from './features/teacher/pages/InternalMarks';
-import StudentPerformance from './features/teacher/pages/StudentPerformance';
-import TeacherTimetable from './features/teacher/pages/TeacherTimetable';
-import TeacherNotices from './features/teacher/pages/TeacherNotices';
-import StudentQueries from './features/teacher/pages/StudentQueries';
-import AttendanceReport from './features/teacher/pages/AttendanceReport';
-import TeacherMaterials from './features/teacher/pages/TeacherMaterials';
+const TeacherDashboard = lazy(() => import('./features/teacher/pages/TeacherDashboard'));
+const ClassStudents = lazy(() => import('./features/teacher/pages/ClassStudents'));
+const MarkAttendance = lazy(() => import('./features/teacher/pages/MarkAttendance'));
+const CorrectionRequests = lazy(() => import('./features/teacher/pages/CorrectionRequests'));
+const TeacherAssignments = lazy(() => import('./features/teacher/pages/TeacherAssignments'));
+const AssignmentSubmissions = lazy(() => import('./features/teacher/pages/AssignmentSubmissions'));
+const InternalMarks = lazy(() => import('./features/teacher/pages/InternalMarks'));
+const StudentPerformance = lazy(() => import('./features/teacher/pages/StudentPerformance'));
+const TeacherTimetable = lazy(() => import('./features/teacher/pages/TeacherTimetable'));
+const TeacherNotices = lazy(() => import('./features/teacher/pages/TeacherNotices'));
+const StudentQueries = lazy(() => import('./features/teacher/pages/StudentQueries'));
+const AttendanceReport = lazy(() => import('./features/teacher/pages/AttendanceReport'));
+const TeacherMaterials = lazy(() => import('./features/teacher/pages/TeacherMaterials'));
 
 // Student
-import StudentDashboard from './features/student/pages/StudentDashboard';
-import MyProfile from './features/student/pages/MyProfile';
-import MyAttendance from './features/student/pages/MyAttendance';
-import StudentAssignments from './features/student/pages/StudentAssignments';
-import StudyMaterials from './features/student/pages/StudyMaterials';
-import MyFees from './features/student/pages/MyFees';
-import MyTimetable from './features/student/pages/MyTimetable';
-import StudentEvents from './features/student/pages/StudentEvents';
-import StudentNotifications from './features/student/pages/StudentNotifications';
-import ComplaintsFeedback from './features/student/pages/ComplaintsFeedback';
+const StudentDashboard = lazy(() => import('./features/student/pages/StudentDashboard'));
+const MyProfile = lazy(() => import('./features/student/pages/MyProfile'));
+const MyAttendance = lazy(() => import('./features/student/pages/MyAttendance'));
+const StudentAssignments = lazy(() => import('./features/student/pages/StudentAssignments'));
+const StudyMaterials = lazy(() => import('./features/student/pages/StudyMaterials'));
+const MyFees = lazy(() => import('./features/student/pages/MyFees'));
+const MyTimetable = lazy(() => import('./features/student/pages/MyTimetable'));
+const StudentEvents = lazy(() => import('./features/student/pages/StudentEvents'));
+const StudentNotifications = lazy(() => import('./features/student/pages/StudentNotifications'));
+const ComplaintsFeedback = lazy(() => import('./features/student/pages/ComplaintsFeedback'));
 
 function RootRedirect() {
   const { user, loading } = useAuth();
@@ -59,6 +62,15 @@ const Panel = ({ role }) => (
 );
 
 export default function App() {
+  // Har page alag chunk hai (React.lazy); load hote waqt loader dikhta hai
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <AppRoutes />
+    </Suspense>
+  );
+}
+
+function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />

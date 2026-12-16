@@ -10,6 +10,8 @@ import EmptyState from '../../../shared/components/EmptyState';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate } from '../../../utils/format';
 import { postComplaint } from '../service/student.api';
+import Pagination from '../../../shared/components/Pagination';
+import usePagination from '../../../shared/hooks/usePagination';
 
 const EMPTY = {
   type: 'complaint',
@@ -73,6 +75,7 @@ export default function ComplaintsFeedback() {
   };
 
   const list = data || [];
+  const pg = usePagination(list, 6);
 
   return (
     <div className="space-y-6">
@@ -119,7 +122,7 @@ export default function ComplaintsFeedback() {
         </div>
       ) : (
         <div className="space-y-4">
-          {list.map((c) => {
+          {pg.items.map((c) => {
             const tone = TYPE_TONE[c.type] || 'amber';
             const accent = TYPE_ACCENT[tone];
             const Icon = accent.Icon;
@@ -189,6 +192,8 @@ export default function ComplaintsFeedback() {
           })}
         </div>
       )}
+
+      {!loading && <Pagination {...pg} className="rounded-3xl border" />}
 
       <Modal
         open={open}

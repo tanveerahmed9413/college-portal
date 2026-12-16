@@ -23,7 +23,7 @@ const timetablePopulate = [
 // Faculty profile + assigned subjects + quick stats
 export const dashboard = asyncHandler(async (req, res) => {
   const profile = await Faculty.findById(req.faculty._id)
-    .populate('user', 'name email phone')
+    .populate('user', 'name email phone avatar')
     .populate('department', 'name code')
     .lean();
   const subjects = await subjectsOf(req.faculty._id);

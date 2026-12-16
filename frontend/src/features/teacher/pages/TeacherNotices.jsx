@@ -15,6 +15,8 @@ import ConfirmDialog from '../../../shared/components/ConfirmDialog';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate } from '../../../utils/format';
 import { addNotice, deleteNotice } from '../service/teacher.api';
+import Pagination from '../../../shared/components/Pagination';
+import usePagination from '../../../shared/hooks/usePagination';
 
 const EMPTY = { title: '', body: '', audience: 'students', priority: 'normal', course: '' };
 
@@ -88,6 +90,7 @@ export default function TeacherNotices() {
   };
 
   const list = data || [];
+  const pg = usePagination(list, 6);
 
   return (
     <div className="space-y-6">
@@ -134,7 +137,7 @@ export default function TeacherNotices() {
           </div>
 
           <div className="space-y-4">
-            {list.map((n) => {
+            {pg.items.map((n) => {
               const tone = toneOfPriority(n.priority);
               const accent = PRIORITY_ACCENT[tone];
               const owned = n.createdBy === user.id && canPublish;
@@ -191,6 +194,8 @@ export default function TeacherNotices() {
               );
             })}
           </div>
+
+          <Pagination {...pg} className="rounded-3xl border" />
         </div>
       )}
 

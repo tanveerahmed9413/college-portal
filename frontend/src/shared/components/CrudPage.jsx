@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import api from "../service/axios";
@@ -47,16 +47,42 @@ export default function CrudPage({
   modalSize = "md",
   embedded = false,
   deleteMessage,
+  serverPaging = false, // true => backend se page/limit/search ke saath data aata hai
 }) {
   const [filterValues, setFilterValues] = useState({});
-  const params = useMemo(
-    () =>
-      Object.fromEntries(
-        Object.entries(filterValues).filter(([, v]) => v !== ""),
-      ),
-    [filterValues],
-  );
-  const { data, loading, reload } = useFetch(endpoint, params);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  // typing ke 350ms baad hi server ko search bhejo
+  useEffect(() => {
+    if (!serverPaging) return;
+    const t = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [search, serverPaging]);
+
+  const params = useMemo(() => {
+    const base = Object.fromEntries(
+      Object.entries(filterValues).filter(([, v]) => v !== ""),
+    );
+    if (!serverPaging) return base;
+    return {
+      ...base,
+      page,
+      limit: pageSize,
+      ...(debouncedSearch ? { search: debouncedSearch } : {}),
+    };
+  }, [filterValues, serverPaging, page, pageSize, debouncedSearch]);
+  const { data, res, loading, reload } = useFetch(endpoint, params);
+
+  // server ne page clamp kiya ho (e.g. last row delete) to sync rakho
+  useEffect(() => {
+    if (serverPaging && res?.page && res.page !== page) setPage(res.page);
+  }, [serverPaging, res, page]);
 
   const [modal, setModal] = useState(null); // { mode, row }
   const [form, setForm] = useState({});
@@ -81,6 +107,9 @@ export default function CrudPage({
   const submit = async (e) => {
     e.preventDefault();
     const base = { ...form };
+    // photo JSON payload me nahi jati, save ke baad alag multipart request se upload hoti hai
+    const photo = base.photo;
+    delete base.photo;
     fields.forEach((f) => {
       if (f.type === "number" && base[f.name] !== "" && base[f.name] != null)
         base[f.name] = Number(base[f.name]);
@@ -93,6 +122,22 @@ export default function CrudPage({
           ? await api.post(endpoint, payload)
           : await api.put(`${endpoint}/${modal.row._id}`, payload);
       toast.success(res.message || "Saved successfully");
+
+      const id = modal.mode === "create" ? res.data?._id : modal.row._id;
+      if (id && (photo instanceof File || photo === "remove")) {
+        try {
+          if (photo === "remove") {
+            await api.delete(`${endpoint}/${id}/avatar`);
+          } else {
+            const fd = new FormData();
+            fd.append("avatar", photo);
+            await api.put(`${endpoint}/${id}/avatar`, fd);
+          }
+        } catch (err) {
+          toast.error(`Saved, but photo failed: ${err.message}`);
+        }
+      }
+
       setModal(null);
       reload();
     } catch (err) {
@@ -124,7 +169,10 @@ export default function CrudPage({
           key={f.name}
           pill
           value={filterValues[f.name] ?? ""}
-          onChange={(v) => setFilterValues((fv) => ({ ...fv, [f.name]: v }))}
+          onChange={(v) => {
+            setFilterValues((fv) => ({ ...fv, [f.name]: v }));
+            setPage(1);
+          }}
           options={[{ value: "", label: `${f.label}: All` }, ...f.options]}
           placeholder={`${f.label}: All`}
         />
@@ -177,6 +225,23 @@ export default function CrudPage({
           loading={loading}
           searchKeys={searchKeys}
           toolbar={toolbar}
+          server={
+            serverPaging
+              ? {
+                  page: res?.page || page,
+                  pages: res?.pages || 1,
+                  total: res?.total || 0,
+                  pageSize,
+                  onPage: setPage,
+                  onPageSize: (n) => {
+                    setPageSize(n);
+                    setPage(1);
+                  },
+                  search,
+                  onSearch: setSearch,
+                }
+              : undefined
+          }
           emptyTitle={`No ${singular.toLowerCase()} found`}
           emptyText={
             canCreate
@@ -254,7 +319,12 @@ export default function CrudPage({
               key={f.name}
               className={f.full || f.type === "textarea" ? "sm:col-span-2" : ""}
             >
-              <FormField field={f} value={form[f.name]} onChange={setField} />
+              <FormField
+                field={f}
+                value={form[f.name]}
+                onChange={setField}
+                existing={f.existing?.(modal?.row)}
+              />
             </div>
           ))}
         </form>

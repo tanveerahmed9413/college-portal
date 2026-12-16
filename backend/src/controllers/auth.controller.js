@@ -8,6 +8,7 @@ import AuditLog from '../models/AuditLog.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { httpError } from '../utils/httpError.js';
 import { sendMail } from '../services/mail.service.js';
+import { deleteLocalFile } from '../services/storage.service.js';
 
 const sign = (user) => jwt.sign({ id: user._id, role: user.role }, env.jwtSecret, { expiresIn: env.jwtExpires });
 
@@ -20,7 +21,7 @@ const buildSession = async (user) => {
   } else if (user.role === 'faculty') {
     profile = await Faculty.findOne({ user: user._id }).populate('department', 'name code').lean();
   }
-  return { id: user._id, name: user.name, email: user.email, phone: user.phone, role: user.role, permissions, profile };
+  return { id: user._id, name: user.name, email: user.email, phone: user.phone, avatar: user.avatar || null, role: user.role, permissions, profile };
 };
 
 export const login = asyncHandler(async (req, res) => {
@@ -59,6 +60,23 @@ export const updateMe = asyncHandler(async (req, res) => {
   if (phone !== undefined) req.user.phone = phone;
   await req.user.save();
   res.json({ success: true, message: 'Profile updated', user: await buildSession(req.user) });
+});
+
+// Profile photo (sab roles ke liye): PUT /api/auth/avatar  (multipart, field name = "avatar")
+export const uploadAvatar = asyncHandler(async (req, res) => {
+  const old = req.user.avatar;
+  req.user.avatar = req.file.url;
+  await req.user.save();
+  deleteLocalFile(old);
+  res.json({ success: true, message: 'Profile photo updated', user: await buildSession(req.user) });
+});
+
+export const removeAvatar = asyncHandler(async (req, res) => {
+  const old = req.user.avatar;
+  req.user.avatar = undefined;
+  await req.user.save();
+  deleteLocalFile(old);
+  res.json({ success: true, message: 'Profile photo removed', user: await buildSession(req.user) });
 });
 
 export const changePassword = asyncHandler(async (req, res) => {

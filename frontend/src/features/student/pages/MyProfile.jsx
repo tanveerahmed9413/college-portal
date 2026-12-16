@@ -8,8 +8,10 @@ import useFetch from '../../../shared/hooks/useFetch';
 import Modal from '../../../shared/components/Modal';
 import FormField from '../../../shared/components/FormField';
 import { SectionLoader } from '../../../shared/components/Loader';
-import { fmtDate, initials } from '../../../utils/format';
+import { fmtDate } from '../../../utils/format';
 import { saveProfile } from '../service/student.api';
+import { changePassword as changePasswordApi } from '../../auth/service/auth.api';
+import AvatarUploader from '../../../shared/components/AvatarUploader';
 
 export default function MyProfile() {
   const { data: s, loading, reload } = useFetch('/student/profile');
@@ -86,9 +88,7 @@ export default function MyProfile() {
         <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-violet-100/40 blur-3xl" />
 
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
-          <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-500 to-violet-500 text-3xl font-extrabold text-white shadow-lg shadow-indigo-200/60">
-            {initials(s.user?.name)}
-          </div>
+          <AvatarUploader size="xl" rounded="rounded-3xl" showRemove />
 
           <div className="min-w-0 flex-1">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-500 ring-1 ring-indigo-100">

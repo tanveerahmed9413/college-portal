@@ -38,7 +38,7 @@ const noticeFilter = (student) => ({
 // ---------------- Profile ----------------
 export const getProfile = asyncHandler(async (req, res) => {
   const data = await Student.findById(req.student._id)
-    .populate('user', 'name email phone lastLogin')
+    .populate('user', 'name email phone avatar lastLogin')
     .populate({ path: 'course', select: 'name code department', populate: { path: 'department', select: 'name' } });
   res.json({ success: true, data });
 });
@@ -77,6 +77,7 @@ export const dashboard = asyncHandler(async (req, res) => {
   ]);
 
   const attendance = studentStats(attDocs, student._id);
+  
   const pendingAssignments = assignments.filter(
     (a) => !a.submissions.some((s) => String(s.student) === String(student._id)) && new Date(a.dueDate) >= today
   ).length;

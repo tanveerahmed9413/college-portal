@@ -8,6 +8,8 @@ import EmptyState from '../../../shared/components/EmptyState';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate, fmtDateTime } from '../../../utils/format';
 import { markRead, markAllRead } from '../../../shared/service/notification.api';
+import Pagination from '../../../shared/components/Pagination';
+import usePagination from '../../../shared/hooks/usePagination';
 
 const PRIORITY_TONE = {
   high: 'rose',
@@ -28,6 +30,7 @@ const toneOfPriority = (p) => PRIORITY_TONE[String(p || '').toLowerCase()] || 's
 
 function Alerts({ unreadCount, setUnreadCount }) {
   const { data, res, loading, reload } = useFetch('/notifications');
+  const pg = usePagination(data || [], 10);
   if (loading) return <SectionLoader />;
 
   const markOne = async (n) => {
@@ -84,7 +87,7 @@ function Alerts({ unreadCount, setUnreadCount }) {
 
       {/* alerts list */}
       <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
-        {data.map((n) => (
+        {pg.items.map((n) => (
           <button
             key={n._id}
             onClick={() => markOne(n)}
@@ -119,6 +122,7 @@ function Alerts({ unreadCount, setUnreadCount }) {
             <Badge tone="slate">{n.type}</Badge>
           </button>
         ))}
+        <Pagination {...pg} />
       </div>
     </div>
   );
@@ -126,6 +130,7 @@ function Alerts({ unreadCount, setUnreadCount }) {
 
 function Notices() {
   const { data, loading } = useFetch('/student/notices');
+  const pg = usePagination(data || [], 6);
   if (loading) return <SectionLoader />;
 
   if (!data?.length) {
@@ -151,7 +156,7 @@ function Notices() {
       </div>
 
       <div className="space-y-4">
-        {data.map((n) => {
+        {pg.items.map((n) => {
           const tone = toneOfPriority(n.priority);
           const accent = PRIORITY_ACCENT[tone];
 
@@ -194,6 +199,8 @@ function Notices() {
           );
         })}
       </div>
+
+      <Pagination {...pg} className="rounded-3xl border" />
     </div>
   );
 }

@@ -1,8 +1,14 @@
-import { ChevronDown, Upload } from "lucide-react";
+import { useEffect, useMemo } from "react";
+import toast from "react-hot-toast";
+import { ChevronDown, Trash2, Upload } from "lucide-react";
 import CustomSelect from "./CustomSelect";
+import Avatar from "./Avatar";
+
+const IMG_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const IMG_MAX_MB = 2;
 
 // field: { name, label, type, options:[{value,label}], placeholder, required, full, rows, min, max, step, hint }
-export default function FormField({ field, value, onChange, disabled }) {
+export default function FormField({ field, value, onChange, disabled, existing }) {
   const {
     name,
     label,
@@ -12,8 +18,16 @@ export default function FormField({ field, value, onChange, disabled }) {
     required,
     rows = 3,
     hint,
+    existing: _existing, // image field: (row) => current photo url (CrudPage pass karta hai)
     ...rest
   } = field;
+
+  // image field preview (File -> blob url)
+  const previewUrl = useMemo(
+    () => (value instanceof File ? URL.createObjectURL(value) : null),
+    [value],
+  );
+  useEffect(() => () => previewUrl && URL.revokeObjectURL(previewUrl), [previewUrl]);
 
   const id = `f-${name}`;
   const common = { id, name, disabled, required, placeholder };
@@ -86,6 +100,53 @@ export default function FormField({ field, value, onChange, disabled }) {
         />
         <span>{label}</span>
       </label>
+    );
+  } else if (type === "image") {
+    const removed = value === "remove";
+    const shown = removed ? null : previewUrl || existing || null;
+    const pick = (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = "";
+      if (!f) return;
+      if (!IMG_TYPES.includes(f.type))
+        return toast.error("Only JPG, PNG or WEBP images are allowed");
+      if (f.size > IMG_MAX_MB * 1024 * 1024)
+        return toast.error(`Image must be smaller than ${IMG_MAX_MB} MB`);
+      onChange(name, f);
+    };
+    control = (
+      <div className="flex items-center gap-4 rounded-xl bg-slate-50/60 px-3.5 py-3 ring-1 ring-slate-200">
+        <Avatar name={rest.personName || label} src={shown} size="lg" rounded="rounded-2xl" />
+        <div className="flex flex-wrap items-center gap-2">
+          <label
+            htmlFor={id}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-[11px] font-semibold text-indigo-600 ring-1 ring-indigo-100 transition-colors hover:bg-indigo-100"
+          >
+            <Upload size={12} /> {shown ? "Change photo" : "Choose photo"}
+          </label>
+          {(value instanceof File || (existing && !removed)) && (
+            <button
+              type="button"
+              onClick={() => onChange(name, value instanceof File ? null : "remove")}
+              className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-600 ring-1 ring-rose-100 transition-colors hover:bg-rose-100"
+            >
+              <Trash2 size={12} /> {value instanceof File ? "Undo" : "Remove"}
+            </button>
+          )}
+          <span className="w-full truncate text-[11px] text-slate-400">
+            {value instanceof File ? value.name : removed ? "Photo will be removed on save" : "JPG, PNG or WEBP, max 2 MB"}
+          </span>
+        </div>
+        <input
+          id={id}
+          name={name}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          disabled={disabled}
+          onChange={pick}
+        />
+      </div>
     );
   } else if (type === "file") {
     control = (
