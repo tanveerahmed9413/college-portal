@@ -8,7 +8,7 @@ import Progress from '../../../shared/components/Progress';
 import EmptyState from '../../../shared/components/EmptyState';
 import SubjectPicker from '../components/SubjectPicker';
 import { pctColor } from '../../../utils/format';
-import { downloadAttendanceReport } from '../service/teacher.api';
+import { downloadAttendanceReport } from '../services/teacher.api';
 
 const STAT_TONES = {
   indigo: { bg: 'bg-indigo-50', ring: 'ring-indigo-100', icon: 'text-indigo-500', value: 'text-indigo-600' },

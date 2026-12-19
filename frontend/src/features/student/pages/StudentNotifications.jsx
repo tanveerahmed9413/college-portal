@@ -7,7 +7,7 @@ import Badge from '../../../shared/components/Badge';
 import EmptyState from '../../../shared/components/EmptyState';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate, fmtDateTime } from '../../../utils/format';
-import { markRead, markAllRead } from '../../../shared/service/notification.api';
+import { markRead, markAllRead } from '../../../shared/services/notification.api';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../../../shared/hooks/usePagination';
 

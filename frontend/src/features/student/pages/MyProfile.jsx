@@ -9,8 +9,8 @@ import Modal from '../../../shared/components/Modal';
 import FormField from '../../../shared/components/FormField';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate } from '../../../utils/format';
-import { saveProfile } from '../service/student.api';
-import { changePassword as changePasswordApi } from '../../auth/service/auth.api';
+import { saveProfile } from '../services/student.api';
+import { changePassword as changePasswordApi } from '../../auth/services/auth.api';
 import AvatarUploader from '../../../shared/components/AvatarUploader';
 
 export default function MyProfile() {

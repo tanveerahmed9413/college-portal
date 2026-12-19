@@ -1,4 +1,4 @@
-import api from '../../../shared/service/axios';
+import api from '../../../shared/services/axios';
 import { downloadFile } from '../../../utils/file';
 
 // Backend route prefix is /faculty (role name in database is "faculty")

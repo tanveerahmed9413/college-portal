@@ -54,6 +54,7 @@ export default function AdminDashboard() {
   const kpis = [
     {
       label: 'Students',
+      to: '/admin/students',
       value: counts.students,
       hint: `${counts.courses} courses · ${counts.departments} depts`,
       icon: GraduationCap,
@@ -61,6 +62,7 @@ export default function AdminDashboard() {
     },
     {
       label: 'Faculty',
+      to: '/admin/faculty',
       value: counts.faculty,
       hint: 'Teaching staff',
       icon: UserCog,
@@ -68,6 +70,7 @@ export default function AdminDashboard() {
     },
     {
       label: 'Fees collected',
+      to: '/admin/fees',
       value: fmtMoney(fees.collected),
       hint: `${fmtMoney(fees.pending)} pending`,
       icon: Wallet,
@@ -75,6 +78,7 @@ export default function AdminDashboard() {
     },
     {
       label: "Today's attendance",
+      to: '/admin/attendance',
       value: todayAttendance.sheets ? `${todayAttendance.percentage}%` : '—',
       hint: `${todayAttendance.sheets} sheets marked`,
       icon: CalendarCheck,
@@ -138,12 +142,13 @@ export default function AdminDashboard() {
 
       {/* KPI STRIP */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map(({ label, value, hint, icon: Icon, tone }) => {
+        {kpis.map(({ label, value, hint, icon: Icon, tone, to }) => {
           const t = KPI_TONES[tone];
           return (
-            <div
+            <Link
               key={label}
-              className="group relative overflow-hidden rounded-3xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-200 hover:shadow-lg hover:shadow-slate-200/50"
+              to={to}
+              className="group relative block overflow-hidden rounded-3xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-200 hover:shadow-lg hover:shadow-slate-200/50"
             >
               <div className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${t.accent} to-transparent opacity-60`} />
 
@@ -163,7 +168,7 @@ export default function AdminDashboard() {
               <p className="mt-1 truncate text-[11px] font-medium text-slate-400">
                 {hint}
               </p>
-            </div>
+            </Link>
           );
         })}
       </div>

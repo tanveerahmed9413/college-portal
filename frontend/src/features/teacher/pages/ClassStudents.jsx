@@ -20,9 +20,12 @@ const STAT_TONES = {
 
 export default function ClassStudents() {
   const [subject, setSubject] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [selectedStudent, setSelectedStudent] = useState(null);
   const { data, loading } = useFetch(subject ? '/faculty/students' : null, { subject });
 
   const list = data || [];
+  const visibleList = statusFilter === 'regular' ? list.filter((r) => r.attendance?.total && r.attendance.percentage >= 75) : statusFilter === 'shortage' ? list.filter((r) => r.attendance?.total && r.attendance.percentage < 75) : list;
   const regular = list.filter((r) => r.attendance?.total && r.attendance.percentage >= 75).length;
   const shortage = list.filter((r) => r.attendance?.total && r.attendance.percentage < 75).length;
 
@@ -83,9 +86,14 @@ export default function ClassStudents() {
             })}
           </div>
 
+          <div className="flex flex-wrap gap-2">
+            {[['all', 'All students'], ['regular', 'Regular'], ['shortage', 'Shortage']].map(([key, label]) => (
+              <button key={key} type="button" onClick={() => setStatusFilter(key)} className={`rounded-full px-4 py-2 text-xs font-semibold ${statusFilter === key ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-indigo-200'}`}>{label}</button>
+            ))}
+          </div>
           <DataTable
             loading={loading}
-            rows={list}
+            rows={visibleList}
             searchKeys={['rollNo', 'user.name', 'user.email']}
             searchPlaceholder="Search student..."
             emptyTitle="No students assigned"
@@ -103,7 +111,7 @@ export default function ClassStudents() {
               {
                 key: 'user.name',
                 label: 'Student',
-                render: (r) => <PersonCell name={r.user?.name} sub={r.user?.email} />,
+                render: (r) => <button type="button" onClick={() => setSelectedStudent(r)} className="text-left hover:opacity-75"><PersonCell name={r.user?.name} sub={r.user?.email} /></button>,
               },
               {
                 key: 'section',
@@ -167,6 +175,14 @@ export default function ClassStudents() {
               },
             ]}
           />
+          {selectedStudent && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" onClick={() => setSelectedStudent(null)}>
+              <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+                <div className="flex items-start justify-between"><div><h2 className="text-xl font-bold text-slate-800">{selectedStudent.user?.name}</h2><p className="mt-1 text-sm text-slate-500">{selectedStudent.rollNo}</p></div><button type="button" onClick={() => setSelectedStudent(null)} className="rounded-full px-3 py-1 text-sm text-slate-500 hover:bg-slate-100">Close</button></div>
+                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">{[['Email', selectedStudent.user?.email], ['Phone', selectedStudent.user?.phone], ['Course', selectedStudent.course?.name], ['Semester', selectedStudent.semester], ['Section', selectedStudent.section], ['Attendance', selectedStudent.attendance?.total ? `${selectedStudent.attendance.percentage}% (${selectedStudent.attendance.present}/${selectedStudent.attendance.total})` : 'No attendance yet']].map(([label, value]) => <div key={label} className="rounded-xl bg-slate-50 p-3"><p className="text-[10px] font-semibold uppercase text-slate-400">{label}</p><p className="mt-1 break-words text-sm font-semibold text-slate-700">{value || '—'}</p></div>)}</div>
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>

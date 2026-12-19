@@ -1,8 +1,10 @@
-import mongoose from 'mongoose';
-import { env } from './env.js';
+import mongoose from "mongoose";
+import { env } from "./env.js";
 
 export const connectDB = async () => {
-  mongoose.set('strictQuery', true);
+  mongoose.set("strictQuery", true);
   await mongoose.connect(env.mongoUri);
-  console.log(`MongoDB connected: ${mongoose.connection.host}/${mongoose.connection.name}`);
+  console.log(
+    `MongoDB connected`,
+  );
 };

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell, CheckCheck, Inbox } from 'lucide-react';
 import { fmtDateTime } from '../utils/format';
-import { getNotifications, markAllRead } from '../shared/service/notification.api';
+import { getNotifications, markAllRead } from '../shared/services/notification.api';
 
 export default function NotificationBell({ role }) {
   const [open, setOpen] = useState(false);

@@ -14,7 +14,7 @@ import FormField from '../../../shared/components/FormField';
 import ConfirmDialog from '../../../shared/components/ConfirmDialog';
 import Badge from '../../../shared/components/Badge';
 import { fmtDate } from '../../../utils/format';
-import { addAssignment, deleteAssignment } from '../service/teacher.api';
+import { addAssignment, deleteAssignment } from '../services/teacher.api';
 import { fileUrl } from '../../../utils/file';
 
 const EMPTY = {

@@ -18,6 +18,7 @@ export default function FormField({ field, value, onChange, disabled, existing }
     required,
     rows = 3,
     hint,
+    clearable = false,
     existing: _existing, // image field: (row) => current photo url (CrudPage pass karta hai)
     ...rest
   } = field;
@@ -149,36 +150,29 @@ export default function FormField({ field, value, onChange, disabled, existing }
       </div>
     );
   } else if (type === "file") {
+    const isImage = value instanceof File && value.type.startsWith("image/");
     control = (
-      <label
-        htmlFor={id}
-        className="flex cursor-pointer items-center gap-3 rounded-xl bg-slate-50/60 px-3.5 py-2.5 ring-1 ring-slate-200 transition-colors hover:ring-indigo-200"
-      >
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-[11px] font-semibold text-indigo-600 ring-1 ring-indigo-100">
-          <Upload size={12} /> Choose file
-        </span>
-        <span className="truncate text-xs text-slate-500">
-          {value?.name || "No file selected"}
-        </span>
-        <input
-          {...common}
-          type="file"
-          className="sr-only"
-          onChange={(e) => onChange(name, e.target.files?.[0] || null)}
-        />
-      </label>
+      <div className="space-y-2">
+        <label htmlFor={id} className="flex min-w-0 cursor-pointer items-center gap-3 rounded-xl bg-slate-50/60 px-3.5 py-3 ring-1 ring-slate-200 hover:ring-indigo-200">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-[11px] font-semibold text-indigo-600 ring-1 ring-indigo-100"><Upload size={12} /> Choose file</span>
+          <span className="min-w-0 truncate text-xs text-slate-500">{value?.name || "No file selected"}</span>
+          <input {...common} type="file" className="sr-only" onChange={(e) => onChange(name, e.target.files?.[0] || null)} />
+        </label>
+        {value instanceof File && <div className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-100 bg-white p-3">
+          {isImage ? <img src={previewUrl} alt="Selected file preview" className="h-16 w-16 rounded-lg object-cover" /> : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-xs font-bold text-indigo-600">{value.name.split('.').pop()?.slice(0,5).toUpperCase() || 'FILE'}</span>}
+          <div className="min-w-0"><p className="truncate text-xs font-semibold text-slate-700">{value.name}</p><p className="text-[11px] text-slate-400">{(value.size / 1024 / 1024).toFixed(2)} MB · Ready to upload</p></div>
+          <button type="button" onClick={() => onChange(name, null)} className="ml-auto shrink-0 text-xs font-semibold text-rose-500">Remove</button>
+        </div>}
+      </div>
     );
   } else {
-    control = (
-      <input
-        {...common}
-        {...rest}
-        type={type}
-        className={inputBase}
-        value={value ?? ""}
-        onChange={(e) => onChange(name, e.target.value)}
-        autoComplete={type === "password" ? "new-password" : "off"}
-      />
+    control = clearable ? (
+      <div className="relative">
+        <input {...common} {...rest} type={type} className={`${inputBase} pr-24`} value={value ?? ""} onChange={(e) => onChange(name, e.target.value)} autoComplete={type === "password" ? "new-password" : "off"} />
+        <button type="button" disabled={!value} onClick={() => onChange(name, "")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 text-[10px] font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40">Clear section</button>
+      </div>
+    ) : (
+      <input {...common} {...rest} type={type} className={inputBase} value={value ?? ""} onChange={(e) => onChange(name, e.target.value)} autoComplete={type === "password" ? "new-password" : "off"} />
     );
   }
 

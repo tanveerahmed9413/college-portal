@@ -4,11 +4,12 @@ import {
   ArrowRight, Clock3, Sparkles, AlertTriangle,
 } from 'lucide-react';
 import useFetch from '../../../shared/hooks/useFetch';
-import { useAuth } from '../../auth/context/AuthContext';
+import { useAuth } from '../../auth/hooks/useAuth';
 import Badge from '../../../shared/components/Badge';
 import EmptyState from '../../../shared/components/EmptyState';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate, fmtMoney, initials } from '../../../utils/format';
+import Avatar from '../../../shared/components/Avatar';
 
 function Ring({ value, threshold }) {
   const r = 52;
@@ -103,9 +104,7 @@ export default function StudentDashboard() {
         <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-violet-100/40 blur-3xl" />
 
         <div className="relative flex items-center gap-4">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 text-2xl font-extrabold text-white shadow-lg shadow-indigo-200/60">
-            {initials(user.name)}
-          </div>
+          <Avatar name={user.name} src={user.avatar} size="xl" rounded="rounded-2xl" className="h-16 w-16 text-xl" />
           <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-500 ring-1 ring-indigo-100">
               <Sparkles size={12} /> Dashboard

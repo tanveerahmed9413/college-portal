@@ -13,7 +13,7 @@ import EmptyState from '../../../shared/components/EmptyState';
 import { SectionLoader } from '../../../shared/components/Loader';
 import SubjectPicker from '../components/SubjectPicker';
 import { todayStr, fmtDate } from '../../../utils/format';
-import { saveAttendance } from '../service/teacher.api';
+import { saveAttendance } from '../services/teacher.api';
 
 const OPTIONS = [
   {

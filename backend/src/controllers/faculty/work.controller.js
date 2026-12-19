@@ -6,15 +6,29 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 import { httpError } from '../../utils/httpError.js';
 import { ownSubject } from '../../utils/ownership.js';
 import { notifyUsers } from '../../utils/notify.js';
-import { filePath } from '../../middleware/upload.middleware.js';
+import { saveFile } from '../../services/storage.service.js';
 
 const classUserIds = async (subject) =>
   (await Student.find({ course: subject.course, semester: subject.semester }).select('user')).map((s) => s.user);
 
 // ---------------- Assignments ----------------
+
 export const createAssignment = asyncHandler(async (req, res) => {
-  const { title, description, subject: subjectId, dueDate, maxMarks } = req.body;
+  const {
+    title,
+    description,
+    subject: subjectId,
+    dueDate,
+    maxMarks,
+  } = req.body;
+
   const subject = await ownSubject(req, subjectId);
+
+  // Upload assignment file to ImageKit
+const uploadedFile = req.file
+  ? await saveFile(req.file)
+  : null;
+
   const assignment = await Assignment.create({
     title,
     description,
@@ -23,16 +37,22 @@ export const createAssignment = asyncHandler(async (req, res) => {
     semester: subject.semester,
     dueDate,
     maxMarks: Number(maxMarks) || 10,
-    fileUrl: filePath(req.file),
-    fileName: req.file?.originalname,
+    fileUrl: uploadedFile,
+    fileName: req.file?.originalname || '',
     createdBy: req.user._id,
   });
+
   await notifyUsers(await classUserIds(subject), {
     title: `New assignment: ${title}`,
     message: `${subject.name} - due ${String(dueDate).slice(0, 10)}`,
     type: 'assignment',
   });
-  res.status(201).json({ success: true, message: 'Assignment published', data: assignment });
+
+  res.status(201).json({
+    success: true,
+    message: 'Assignment published',
+    data: assignment,
+  });
 });
 
 export const listAssignments = asyncHandler(async (req, res) => {
@@ -99,10 +119,26 @@ export const deleteAssignment = asyncHandler(async (req, res) => {
 });
 
 // ---------------- Study materials ----------------
+
 export const createMaterial = asyncHandler(async (req, res) => {
-  const { title, description, subject: subjectId, link } = req.body;
+  const {
+    title,
+    description,
+    subject: subjectId,
+    link,
+  } = req.body;
+
   const subject = await ownSubject(req, subjectId);
-  if (!req.file && !link) throw httpError(400, 'Upload a file or add a link');
+
+  if (!req.file && !link) {
+    throw httpError(400, 'Upload a file or add a link');
+  }
+
+  // Upload study material to ImageKit
+  const uploadedFile = req.file
+    ? await saveFile(req.file)
+    : null;
+
   const material = await Material.create({
     title,
     description,
@@ -110,17 +146,24 @@ export const createMaterial = asyncHandler(async (req, res) => {
     subject: subject._id,
     course: subject.course,
     semester: subject.semester,
-    fileUrl: filePath(req.file),
-    fileName: req.file?.originalname,
+    fileUrl: uploadedFile,
+    fileName: req.file?.originalname || '',
     uploadedBy: req.user._id,
   });
+
   await notifyUsers(await classUserIds(subject), {
     title: `New study material: ${title}`,
     message: subject.name,
     type: 'info',
   });
-  res.status(201).json({ success: true, message: 'Material uploaded', data: material });
+
+  res.status(201).json({
+    success: true,
+    message: 'Material uploaded',
+    data: material,
+  });
 });
+
 
 export const listMaterials = asyncHandler(async (req, res) => {
   const data = await Material.find({ uploadedBy: req.user._id }).populate('subject', 'name code').sort('-createdAt');

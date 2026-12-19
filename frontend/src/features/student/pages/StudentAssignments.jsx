@@ -7,7 +7,7 @@ import FormField from '../../../shared/components/FormField';
 import EmptyState from '../../../shared/components/EmptyState';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate } from '../../../utils/format';
-import { submitAssignment } from '../service/student.api';
+import { submitAssignment } from '../services/student.api';
 import { fileUrl } from '../../../utils/file';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../../../shared/hooks/usePagination';

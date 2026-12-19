@@ -9,7 +9,7 @@ import Badge from '../../../shared/components/Badge';
 import EmptyState from '../../../shared/components/EmptyState';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate } from '../../../utils/format';
-import { postComplaint } from '../service/student.api';
+import { postComplaint } from '../services/student.api';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../../../shared/hooks/usePagination';
 

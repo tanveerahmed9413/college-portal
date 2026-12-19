@@ -6,6 +6,7 @@ import Faculty from '../../models/Faculty.js';
 import { crud } from '../../utils/crud.js';
 import { httpError } from '../../utils/httpError.js';
 
+
 export const departmentsController = crud(Department, {
   searchFields: ['name', 'code'],
   sort: 'name',

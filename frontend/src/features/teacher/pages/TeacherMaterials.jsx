@@ -11,7 +11,7 @@ import Modal from '../../../shared/components/Modal';
 import FormField from '../../../shared/components/FormField';
 import ConfirmDialog from '../../../shared/components/ConfirmDialog';
 import { fmtDate } from '../../../utils/format';
-import { addMaterial, deleteMaterial } from '../service/teacher.api';
+import { addMaterial, deleteMaterial } from '../services/teacher.api';
 import { fileUrl } from '../../../utils/file';
 
 const EMPTY = { subject: '', title: '', description: '', link: '', file: null };

@@ -8,7 +8,7 @@ import AuditLog from '../models/AuditLog.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { httpError } from '../utils/httpError.js';
 import { sendMail } from '../services/mail.service.js';
-import { deleteLocalFile } from '../services/storage.service.js';
+import { saveFile, deleteLocalFile } from '../services/storage.service.js';
 
 const sign = (user) => jwt.sign({ id: user._id, role: user.role }, env.jwtSecret, { expiresIn: env.jwtExpires });
 
@@ -64,11 +64,20 @@ export const updateMe = asyncHandler(async (req, res) => {
 
 // Profile photo (sab roles ke liye): PUT /api/auth/avatar  (multipart, field name = "avatar")
 export const uploadAvatar = asyncHandler(async (req, res) => {
-  const old = req.user.avatar;
-  req.user.avatar = req.file.url;
+  if (!req.file) {
+    throw httpError(400, 'Please select a profile photo.');
+  }
+
+  const avatarUrl = await saveFile(req.file);
+
+  req.user.avatar = avatarUrl;
   await req.user.save();
-  deleteLocalFile(old);
-  res.json({ success: true, message: 'Profile photo updated', user: await buildSession(req.user) });
+
+  res.json({
+    success: true,
+    message: 'Profile photo updated',
+    user: await buildSession(req.user),
+  });
 });
 
 export const removeAvatar = asyncHandler(async (req, res) => {

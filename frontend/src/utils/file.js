@@ -1,20 +1,7 @@
-import api from '../shared/service/axios';
+import api from '../shared/services/axios';
 
-// Local uploads (/uploads/...) ke liye backend origin.
-// VITE_FILE_URL na ho to VITE_API_URL (https://api.com/api) se origin nikal lete hain.
-const fileBase = () => {
-  const explicit = import.meta.env.VITE_FILE_URL;
-  if (explicit) return explicit.replace(/\/+$/, '');
-  const apiUrl = import.meta.env.VITE_API_URL;
-  if (apiUrl && /^https?:\/\//.test(apiUrl)) return apiUrl.replace(/\/api\/?$/, '').replace(/\/+$/, '');
-  return '';
-};
-
-// ImageKit gives a full https url, local uploads give /uploads/name
-export const fileUrl = (path) => {
-  if (!path) return '#';
-  return /^(https?:)?\/\//.test(path) ? path : `${fileBase()}${path}`;
-};
+// Saari files ImageKit par hain (full https URL). Local /uploads ka koi support nahi.
+export const fileUrl = (path) => (path ? path : '#');
 
 // CSV / file download (token header ke saath)
 export const downloadFile = async (url, params, filename) => {

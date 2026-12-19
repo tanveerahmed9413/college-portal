@@ -13,7 +13,7 @@ import Badge from '../../../shared/components/Badge';
 import CustomSelect from '../../../shared/components/CustomSelect';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDateTime } from '../../../utils/format';
-import { saveSettings } from '../service/admin.api';
+import { saveSettings } from '../services/admin.api';
 
 const METHOD_TONE = {
   GET: 'bg-emerald-50 text-emerald-600 ring-emerald-100',

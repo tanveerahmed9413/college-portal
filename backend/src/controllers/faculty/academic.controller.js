@@ -8,7 +8,8 @@ import Marks from '../../models/Marks.js';
 import Timetable from '../../models/Timetable.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { ownSubject } from '../../utils/ownership.js';
-import { studentStats, pct } from '../../utils/attendance.js';
+import { studentStats } from '../../utils/attendance.js';
+import { saveFile } from '../../services/storage.service.js';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -56,17 +57,47 @@ export const dashboard = asyncHandler(async (req, res) => {
   });
 });
 
+
 export const updateProfile = asyncHandler(async (req, res) => {
   const { phone, qualification, designation } = req.body;
+
+  // Update user phone
   if (phone !== undefined) {
     req.user.phone = phone;
     await req.user.save();
   }
-  if (qualification !== undefined) req.faculty.qualification = qualification;
-  if (designation) req.faculty.designation = designation;
+
+  // Update faculty details
+  if (qualification !== undefined) {
+    req.faculty.qualification = qualification;
+  }
+
+  if (designation !== undefined) {
+    req.faculty.designation = designation;
+  }
+
+  // Upload profile photo to ImageKit
+  if (req.file) {
+    const avatarUrl = await saveFile(req.file);
+
+    req.user.avatar = avatarUrl;
+    await req.user.save();
+  }
+
   await req.faculty.save();
-  res.json({ success: true, message: 'Profile updated' });
+
+  res.json({
+    success: true,
+    message: 'Faculty profile updated successfully',
+    data: {
+      avatar: req.user.avatar,
+      phone: req.user.phone,
+      qualification: req.faculty.qualification,
+      designation: req.faculty.designation,
+    },
+  });
 });
+
 
 export const mySubjects = asyncHandler(async (req, res) => {
   res.json({ success: true, data: await subjectsOf(req.faculty._id) });
@@ -140,7 +171,9 @@ export const performance = asyncHandler(async (req, res) => {
   const scored = data.filter((d) => d.overall !== null);
   const summary = {
     students: data.length,
-    classAverage: scored.length ? pct(scored.reduce((n, d) => n + d.overall, 0), scored.length) : null,
+    classAverage: scored.length
+      ? Math.round((scored.reduce((n, d) => n + d.overall, 0) / scored.length) * 100) / 100
+      : null,
     atRisk: data.filter((d) => d.level === 'at-risk').length,
     topper: scored.sort((a, b) => b.overall - a.overall)[0]?.name || null,
   };

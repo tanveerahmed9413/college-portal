@@ -12,6 +12,7 @@ import Notification from '../../models/Notification.js';
 import Setting from '../../models/Setting.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { studentStats } from '../../utils/attendance.js';
+import { saveFile } from '../../services/storage.service.js';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -44,16 +45,41 @@ export const getProfile = asyncHandler(async (req, res) => {
 });
 
 export const updateProfile = asyncHandler(async (req, res) => {
-  // Student sirf contact details badal sakta hai
   const { phone, address, guardianPhone } = req.body;
+
   if (phone !== undefined) {
     req.user.phone = phone;
+  }
+
+  if (req.file) {
+    const avatarUrl = await saveFile(req.file);
+    req.user.avatar = avatarUrl;
+  }
+
+  if (phone !== undefined || req.file) {
     await req.user.save();
   }
-  if (address !== undefined) req.student.address = address;
-  if (guardianPhone !== undefined) req.student.guardianPhone = guardianPhone;
+
+  if (address !== undefined) {
+    req.student.address = address;
+  }
+
+  if (guardianPhone !== undefined) {
+    req.student.guardianPhone = guardianPhone;
+  }
+
   await req.student.save();
-  res.json({ success: true, message: 'Profile updated' });
+
+  res.json({
+    success: true,
+    message: 'Profile updated successfully',
+    data: {
+      avatar: req.user.avatar,
+      phone: req.user.phone,
+      address: req.student.address,
+      guardianPhone: req.student.guardianPhone,
+    },
+  });
 });
 
 // ---------------- Dashboard ----------------

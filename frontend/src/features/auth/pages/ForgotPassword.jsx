@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { GraduationCap } from 'lucide-react';
-import { forgotPassword, resetPassword } from '../service/auth.api';
+import { forgotPassword, resetPassword } from '../services/auth.api';
 import { Spinner } from '../../../shared/components/Loader';
 
 // Step 1: email -> OTP, Step 2: OTP + new password

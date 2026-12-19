@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { AlertTriangle, CalendarCheck, CheckCircle2, XCircle, Sparkles, Clock3 } from 'lucide-react';
 import useFetch from '../../../shared/hooks/useFetch';
 import Progress from '../../../shared/components/Progress';
@@ -54,6 +55,7 @@ const toneFor = (id = '') => {
 };
 
 export default function MyAttendance() {
+  const [selectedSubject, setSelectedSubject] = useState('');
   const { data, res, loading } = useFetch('/student/attendance');
   if (loading || !res) return <SectionLoader />;
   const { overall, bySubject, recent, threshold } = res;
@@ -134,9 +136,8 @@ export default function MyAttendance() {
             const needed = low ? classesNeeded(s.present, s.total, threshold) : 0;
 
             return (
-              <article
-                key={s.subject._id}
-                className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-200 hover:shadow-lg hover:shadow-slate-200/50"
+              <button type="button" onClick={() => setSelectedSubject((current) => current === s.subject.name ? '' : s.subject.name)} aria-pressed={selectedSubject === s.subject.name}
+                className={`group relative flex w-full flex-col overflow-hidden rounded-3xl border bg-white p-5 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ${selectedSubject === s.subject.name ? 'border-indigo-300 ring-2 ring-indigo-100' : 'border-slate-100 hover:border-slate-200'}`}
               >
                 <div
                   className={`pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b ${tone.glow} to-transparent opacity-60 transition-opacity group-hover:opacity-90`}
@@ -185,7 +186,7 @@ export default function MyAttendance() {
                     </p>
                   </div>
                 )}
-              </article>
+              </button>
             );
           })}
         </div>
@@ -194,13 +195,13 @@ export default function MyAttendance() {
       {/* recent records */}
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-800">Recent records</h3>
+          <div><h3 className="text-sm font-bold text-slate-800">{selectedSubject ? `${selectedSubject} attendance records` : 'Recent records'}</h3>{selectedSubject && <button type="button" onClick={() => setSelectedSubject('')} className="mt-1 text-xs font-semibold text-indigo-600">Show all subjects</button>}</div>
           <span className="text-xs text-slate-400">Last {Math.min(recent.length, 8)} entries</span>
         </div>
 
         <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
           <DataTable
-            rows={recent}
+            rows={selectedSubject ? recent.filter((record) => record.subject === selectedSubject) : recent}
             pageSize={8}
             emptyTitle="No attendance records yet"
             columns={[

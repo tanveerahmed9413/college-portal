@@ -10,8 +10,8 @@ import Modal from '../../../shared/components/Modal';
 import FormField from '../../../shared/components/FormField';
 import EmptyState from '../../../shared/components/EmptyState';
 import { SectionLoader } from '../../../shared/components/Loader';
-import { initials } from '../../../utils/format';
-import { saveProfile } from '../service/teacher.api';
+import AvatarUploader from '../../../shared/components/AvatarUploader';
+import { saveProfile } from '../services/teacher.api';
 
 const TONES = [
   { soft: 'bg-indigo-50', chip: 'bg-indigo-100/70 text-indigo-700', icon: 'text-indigo-500', ring: 'ring-indigo-100', glow: 'from-indigo-100/60' },
@@ -71,11 +71,11 @@ export default function TeacherDashboard() {
   };
 
   const statItems = [
-    { label: 'Subjects', value: stats.subjects, icon: BookOpen, tone: 'indigo' },
-    { label: 'Students', value: stats.totalStudents, icon: Users, tone: 'sky' },
-    { label: 'Today', value: stats.todayClasses, icon: Clock, tone: 'violet' },
-    { label: 'To check', value: stats.toCheck, icon: ClipboardCheck, tone: 'amber' },
-    { label: 'Requests', value: stats.pendingCorrections, icon: FileEdit, tone: 'rose' },
+    { label: 'Subjects', value: stats.subjects, icon: BookOpen, tone: 'indigo', to: '/faculty/students' },
+    { label: 'Students', value: stats.totalStudents, icon: Users, tone: 'sky', to: '/faculty/students' },
+    { label: 'Today', value: stats.todayClasses, icon: Clock, tone: 'violet', to: '/faculty/timetable' },
+    { label: 'To check', value: stats.toCheck, icon: ClipboardCheck, tone: 'amber', to: '/faculty/assignments' },
+    { label: 'Requests', value: stats.pendingCorrections, icon: FileEdit, tone: 'rose', to: '/faculty/corrections' },
   ];
 
   const contactChips = [
@@ -95,9 +95,7 @@ export default function TeacherDashboard() {
 
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-500 to-violet-500 text-2xl font-extrabold text-white shadow-lg shadow-indigo-200/60">
-              {initials(profile.user?.name)}
-            </div>
+            <AvatarUploader size="xl" rounded="rounded-3xl" showRemove />
 
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-500 ring-1 ring-indigo-100">
@@ -139,12 +137,13 @@ export default function TeacherDashboard() {
 
       {/* STAT TILES */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {statItems.map(({ label, value, icon: Icon, tone }) => {
+        {statItems.map(({ label, value, icon: Icon, tone, to }) => {
           const t = STAT_TONES[tone];
           return (
-            <div
+            <Link
               key={label}
-              className="relative overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+              to={to}
+              className="relative block overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
             >
               <div
                 className={`flex h-9 w-9 items-center justify-center rounded-xl ${t.bg} ring-1 ${t.ring}`}
@@ -157,7 +156,7 @@ export default function TeacherDashboard() {
               <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 {label}
               </p>
-            </div>
+            </Link>
           );
         })}
       </div>

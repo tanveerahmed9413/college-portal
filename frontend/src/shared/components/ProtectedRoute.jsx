@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../../features/auth/context/AuthContext';
+import { useAuth } from '../../features/auth/hooks/useAuth';
 import { PageLoader } from './Loader';
 
 // Role guard: login nahi to /login, galat role ho to apne panel par

@@ -14,7 +14,7 @@ router.use(protect, authorize('faculty'), loadProfile, auditTrail);
 // Profile & subjects
 router.get('/dashboard', academic.dashboard);
 router.get('/profile', academic.dashboard);
-router.put('/profile', academic.updateProfile);
+router.put('/profile', upload.single('avatar'), academic.updateProfile);
 router.get('/subjects', academic.mySubjects);
 router.get('/timetable', academic.timetable);
 

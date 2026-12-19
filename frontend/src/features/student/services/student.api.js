@@ -1,4 +1,4 @@
-import api from '../../../shared/service/axios';
+import api from '../../../shared/services/axios';
 
 export const saveProfile = (data) => api.put('/student/profile', data);
 export const postComplaint = (data) => api.post('/student/complaints', data);

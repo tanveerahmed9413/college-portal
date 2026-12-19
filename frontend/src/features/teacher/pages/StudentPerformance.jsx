@@ -49,6 +49,7 @@ const Pct = ({ v }) => {
 
 export default function StudentPerformance() {
   const [subject, setSubject] = useState('');
+  const [selectedStudent, setSelectedStudent] = useState(null);
   const { data, res, loading } = useFetch(
     subject ? '/faculty/performance' : null,
     { subject }
@@ -56,6 +57,7 @@ export default function StudentPerformance() {
   const rows = data || [];
   const summary = res?.summary;
   const chartRows = rows.filter((r) => r.overall !== null);
+  const topFive = [...chartRows].sort((a, b) => b.overall - a.overall).slice(0, 5);
 
   return (
     <div className="space-y-6">
@@ -96,6 +98,15 @@ export default function StudentPerformance() {
               />
               <StatCard icon={Crown} label="Topper" value={summary.topper || '—'} tone="amber" />
             </div>
+          )}
+
+          {topFive.length > 0 && (
+            <section className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm">
+              <h3 className="mb-3 text-sm font-bold text-slate-800">Top 5 Students</h3>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                {topFive.map((student, index) => <button key={student._id} type="button" onClick={() => setSelectedStudent(student)} className="flex min-w-0 items-center gap-3 rounded-2xl bg-slate-50 p-3 text-left hover:bg-indigo-50"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-xs font-extrabold text-indigo-600">#{index + 1}</span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-bold text-slate-700">{student.name}</span><span className="text-[10px] text-slate-400">{student.rollNo}</span></span><strong className="text-sm text-emerald-600">{student.overall}%</strong></button>)}
+              </div>
+            </section>
           )}
 
           <ChartCard
@@ -185,7 +196,7 @@ export default function StudentPerformance() {
               {
                 key: 'name',
                 label: 'Student',
-                render: (r) => <PersonCell name={r.name} />,
+                render: (r) => <button type="button" onClick={() => setSelectedStudent(r)} className="text-left hover:opacity-75"><PersonCell name={r.name} sub={r.rollNo} /></button>,
               },
               {
                 key: 'attendance',
@@ -227,6 +238,7 @@ export default function StudentPerformance() {
               },
             ]}
           />
+          {selectedStudent && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" onClick={() => setSelectedStudent(null)}><div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}><div className="flex items-start justify-between"><div><h2 className="text-xl font-bold text-slate-800">{selectedStudent.name}</h2><p className="mt-1 text-sm text-slate-500">{selectedStudent.rollNo}</p></div><button type="button" onClick={() => setSelectedStudent(null)} className="rounded-full px-3 py-1 text-sm text-slate-500 hover:bg-slate-100">Close</button></div><div className="mt-5 grid grid-cols-2 gap-3">{[['Attendance', selectedStudent.attendance], ['Internal', selectedStudent.internal], ['Assignments', selectedStudent.assignments], ['Overall', selectedStudent.overall]].map(([label, value]) => <div key={label} className="rounded-xl bg-slate-50 p-3"><p className="text-[10px] font-semibold uppercase text-slate-400">{label}</p><p className="mt-1 text-lg font-bold text-slate-800">{value == null ? '—' : `${value}%`}</p></div>)}</div></div></div>}
         </>
       )}
     </div>

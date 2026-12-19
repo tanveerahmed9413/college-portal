@@ -11,7 +11,7 @@ import FormField from '../../../shared/components/FormField';
 import PersonCell from '../../../shared/components/PersonCell';
 import Badge from '../../../shared/components/Badge';
 import { fmtDate } from '../../../utils/format';
-import { replyQuery } from '../service/teacher.api';
+import { replyQuery } from '../services/teacher.api';
 
 const STATUS_PILLS = [
   { value: '', label: 'All' },

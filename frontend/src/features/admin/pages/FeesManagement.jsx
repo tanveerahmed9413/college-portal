@@ -11,7 +11,7 @@ import PersonCell from '../../../shared/components/PersonCell';
 import Badge from '../../../shared/components/Badge';
 import useOptions from '../../../shared/hooks/useOptions';
 import { feeStatus, fmtDate, fmtMoney, SEMESTERS, toInputDate } from '../../../utils/format';
-import { addPayment, bulkAssignFees } from '../service/admin.api';
+import { addPayment, bulkAssignFees } from '../services/admin.api';
 
 const PAY_MODE_OPTIONS = ['cash', 'upi', 'card', 'netbanking', 'cheque'].map((m) => ({
   value: m,

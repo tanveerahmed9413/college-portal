@@ -16,7 +16,7 @@ import Progress from '../../../shared/components/Progress';
 import Modal from '../../../shared/components/Modal';
 import FormField from '../../../shared/components/FormField';
 import { fmtDate, pctColor, SEMESTERS } from '../../../utils/format';
-import { reviewCorrection } from '../service/admin.api';
+import { reviewCorrection } from '../services/admin.api';
 
 const selectClass =
   'w-full rounded-xl bg-white px-3 py-2 text-sm text-slate-700 ring-1 ring-slate-200 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-300';

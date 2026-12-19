@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import api from '../service/axios';
+import api from '../services/axios';
 
 /**
  * GET helper. `url` null/undefined ho to request skip hoti hai.

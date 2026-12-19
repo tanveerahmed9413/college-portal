@@ -15,7 +15,7 @@ import EmptyState from '../../../shared/components/EmptyState';
 import SubjectPicker from '../components/SubjectPicker';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate } from '../../../utils/format';
-import { requestCorrection } from '../service/teacher.api';
+import { requestCorrection } from '../services/teacher.api';
 
 const STATUSES = ['present', 'absent', 'late', 'leave'];
 

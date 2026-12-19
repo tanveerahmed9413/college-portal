@@ -9,7 +9,7 @@ import PersonCell from '../../../shared/components/PersonCell';
 import EmptyState from '../../../shared/components/EmptyState';
 import { SectionLoader } from '../../../shared/components/Loader';
 import SubjectPicker from '../components/SubjectPicker';
-import { saveMarks } from '../service/teacher.api';
+import { saveMarks } from '../services/teacher.api';
 
 const EXAMS = [
   { value: 'internal1', label: 'Internal 1' },

@@ -9,7 +9,7 @@ import Notification from '../../models/Notification.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { httpError } from '../../utils/httpError.js';
 import { cleanBody } from '../../utils/clean.js';
-import { deleteLocalFile } from '../../services/storage.service.js';
+import {saveFile, deleteLocalFile } from '../../services/storage.service.js';
 
 const escapeRx = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -96,17 +96,34 @@ const userProfileCrud = ({ Profile, role, populate = [], defaultPassword, onRemo
     }),
 
     // Admin kisi bhi student/faculty ki photo set kare: PUT /:id/avatar (multipart, field "avatar")
-    setAvatar: asyncHandler(async (req, res) => {
-      const doc = await Profile.findById(req.params.id);
-      if (!doc) throw httpError(404, `${role} not found`);
-      const user = await User.findById(doc.user);
-      if (!user) throw httpError(404, 'User account not found');
-      const old = user.avatar;
-      user.avatar = req.file.url;
-      await user.save();
-      deleteLocalFile(old);
-      res.json({ success: true, message: 'Photo updated', data: await load(Profile.findById(doc._id)) });
-    }),
+   setAvatar: asyncHandler(async (req, res) => {
+  if (!req.file) {
+    throw httpError(400, 'Please select a profile photo.');
+  }
+
+  const doc = await Profile.findById(req.params.id);
+
+  if (!doc) {
+    throw httpError(404, `${role} not found`);
+  }
+
+  const user = await User.findById(doc.user);
+
+  if (!user) {
+    throw httpError(404, 'User account not found');
+  }
+
+  const avatarUrl = await saveFile(req.file);
+
+  user.avatar = avatarUrl;
+  await user.save();
+
+  res.json({
+    success: true,
+    message: 'Photo uploaded to ImageKit',
+    data: await load(Profile.findById(doc._id)),
+  });
+}),
 
     removeAvatar: asyncHandler(async (req, res) => {
       const doc = await Profile.findById(req.params.id);

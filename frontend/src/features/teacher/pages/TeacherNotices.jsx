@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import {
   Megaphone, Plus, Trash2, Send, Loader2, AlertCircle,
 } from 'lucide-react';
-import { useAuth } from '../../auth/context/AuthContext';
+import { useAuth } from '../../auth/hooks/useAuth';
 import useFetch from '../../../shared/hooks/useFetch';
 import useMySubjects from '../hooks/useMySubjects';
 import PageHeader from '../../../shared/components/PageHeader';
@@ -14,7 +14,7 @@ import EmptyState from '../../../shared/components/EmptyState';
 import ConfirmDialog from '../../../shared/components/ConfirmDialog';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate } from '../../../utils/format';
-import { addNotice, deleteNotice } from '../service/teacher.api';
+import { addNotice, deleteNotice } from '../services/teacher.api';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../../../shared/hooks/usePagination';
 

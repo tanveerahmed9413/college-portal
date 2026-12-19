@@ -6,7 +6,7 @@ import DataTable from '../../../shared/components/DataTable';
 import Modal from '../../../shared/components/Modal';
 import Badge from '../../../shared/components/Badge';
 import { fmtDate } from '../../../utils/format';
-import { replyComplaint } from '../service/admin.api';
+import { replyComplaint } from '../services/admin.api';
 
 export default function ComplaintsPanel() {
   const [status, setStatus] = useState('');

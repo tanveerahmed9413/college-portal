@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import api from "../service/axios";
+import api from "../services/axios";
 import useFetch from "../hooks/useFetch";
 import { toInputDate } from "../../utils/format";
 import PageHeader from "./PageHeader";
@@ -43,6 +43,7 @@ export default function CrudPage({
   canEdit = true,
   canDelete = true,
   rowActions,
+  onRowClick,
   headerActions,
   modalSize = "md",
   embedded = false,
@@ -223,6 +224,7 @@ export default function CrudPage({
           columns={columns}
           rows={data || []}
           loading={loading}
+          onRowClick={onRowClick}
           searchKeys={searchKeys}
           toolbar={toolbar}
           server={

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import CrudPage from '../../../shared/components/CrudPage';
 import PersonCell from '../../../shared/components/PersonCell';
 import Badge from '../../../shared/components/Badge';
@@ -5,6 +6,7 @@ import useOptions from '../../../shared/hooks/useOptions';
 import { toInputDate } from '../../../utils/format';
 
 export default function TeacherManagement() {
+  const [selected, setSelected] = useState(null);
   const { options: departments } = useOptions('/admin/departments', (d) => d.name);
 
   const fields = [
@@ -154,12 +156,14 @@ export default function TeacherManagement() {
   });
 
   return (
+    <>
     <CrudPage
       title="Faculty Management"
       subtitle="Faculty accounts banayein. Subjects ka assignment 'Departments & Courses > Subjects' me hota hai."
       singular="Faculty"
       endpoint="/admin/faculty"
       columns={columns}
+      onRowClick={setSelected}
       fields={fields}
       toForm={toForm}
       modalSize="lg"
@@ -170,5 +174,7 @@ export default function TeacherManagement() {
       defaultValues={{ designation: 'Assistant Professor', isActive: true }}
       deleteMessage="Faculty account ke saath unke assignments, materials aur notices bhi unassign ho jayenge."
     />
+    {selected && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" onClick={() => setSelected(null)}><div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}><div className="flex items-start justify-between"><div><h2 className="text-xl font-bold text-slate-800">{selected.user?.name}</h2><p className="mt-1 text-sm text-slate-500">{selected.employeeId}</p></div><button type="button" onClick={() => setSelected(null)} className="rounded-full px-3 py-1 text-sm text-slate-500 hover:bg-slate-100">Close</button></div><div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">{[['Email', selected.user?.email], ['Phone', selected.user?.phone], ['Department', selected.department?.name], ['Designation', selected.designation], ['Qualification', selected.qualification], ['Experience', selected.experienceYears == null ? '' : `${selected.experienceYears} years`], ['Employee ID', selected.employeeId]].map(([label, value]) => <div key={label} className="rounded-xl bg-slate-50 p-3"><p className="text-[10px] font-semibold uppercase text-slate-400">{label}</p><p className="mt-1 break-words text-sm font-semibold text-slate-700">{value || '—'}</p></div>)}</div></div></div>}
+    </>
   );
 }

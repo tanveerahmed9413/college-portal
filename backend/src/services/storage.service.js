@@ -1,27 +1,25 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+
 import { imagekitEnabled, uploadToImageKit } from './imagekit.service.js';
+import { httpError } from '../utils/httpError.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const UPLOAD_DIR = path.resolve(__dirname, '../../uploads');
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+// All files must be uploaded to ImageKit.
 
-// Purani local file delete (ImageKit url / bahar ki path ko ignore karta hai)
-export const deleteLocalFile = (url) => {
-  if (!url || !url.startsWith('/uploads/')) return;
-  const file = path.resolve(UPLOAD_DIR, path.basename(url));
-  if (file.startsWith(UPLOAD_DIR + path.sep)) fs.promises.unlink(file).catch(() => {});
+export const saveFile = async (file) => {
+  if (!file || !file.buffer) {
+    throw httpError(400, 'No file provided for upload.');
+  }
+
+  if (!imagekitEnabled()) {
+    throw httpError(
+      503,
+      'ImageKit is not configured. Please check ImageKit environment variables.'
+    );
+  }
+
+  return await uploadToImageKit(file);
 };
 
-// ImageKit keys present -> upload to ImageKit, otherwise keep the file in backend/uploads
-export const saveFile = async (file) => {
-  if (imagekitEnabled()) return uploadToImageKit(file);
-
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-  const ext = path.extname(file.originalname).toLowerCase();
-  const base = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
-  const name = `${Date.now()}-${base}${ext}`;
-  fs.writeFileSync(path.join(UPLOAD_DIR, name), file.buffer);
-  return `/uploads/${name}`;
+// ImageKit files are stored remotely.
+export const deleteLocalFile = async () => {
+  return;
 };

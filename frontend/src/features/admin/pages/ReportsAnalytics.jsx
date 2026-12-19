@@ -14,7 +14,7 @@ import ChartCard from '../../../shared/components/ChartCard';
 import EmptyState from '../../../shared/components/EmptyState';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtMoney } from '../../../utils/format';
-import { exportReport } from '../service/admin.api';
+import { exportReport } from '../services/admin.api';
 
 const STATUS_COLORS = { paid: '#10b981', partial: '#f59e0b', pending: '#ef4444' };
 const EXPORTS = [

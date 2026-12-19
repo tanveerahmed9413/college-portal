@@ -35,7 +35,7 @@ export default function TimetableGrid({ slots = [], showClass = false, showFacul
 
   return (
     <div className="overflow-x-auto pb-2">
-      <div className="grid min-w-[1000px] grid-cols-7 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
         {DAYS.map((day) => {
           const classes = slots
             .filter((s) => s.day === day)

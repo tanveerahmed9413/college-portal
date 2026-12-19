@@ -6,7 +6,7 @@ import {
 import useFetch from '../../../shared/hooks/useFetch';
 import PageHeader from '../../../shared/components/PageHeader';
 import { SectionLoader } from '../../../shared/components/Loader';
-import { saveRole } from '../service/admin.api';
+import { saveRole } from '../services/admin.api';
 
 const ROLE_TONES = {
   faculty: {

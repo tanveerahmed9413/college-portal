@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { GraduationCap, LogOut, Menu, X } from 'lucide-react';
-import { useAuth } from '../features/auth/context/AuthContext';
+import { useAuth } from '../features/auth/hooks/useAuth';
 import { NAV, ROLE_LABEL } from '../utils/navConfig';
 import Avatar from '../shared/components/Avatar';
 import AvatarUploader from '../shared/components/AvatarUploader';

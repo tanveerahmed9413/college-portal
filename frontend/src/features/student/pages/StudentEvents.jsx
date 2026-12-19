@@ -1,4 +1,5 @@
-import { CalendarDays, MapPin, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { CalendarDays, MapPin, Sparkles, X } from 'lucide-react';
 import useFetch from '../../../shared/hooks/useFetch';
 import PageHeader from '../../../shared/components/PageHeader';
 import Badge from '../../../shared/components/Badge';
@@ -23,14 +24,14 @@ const ACCENT = {
   slate: { grad: 'from-slate-500 to-slate-400', glow: 'from-slate-100/60', ring: 'ring-slate-100' },
 };
 
-function EventCard({ e, past }) {
+function EventCard({ e, past, onOpen }) {
   const d = new Date(e.date);
   const tone = TONE[e.category] || 'slate';
   const accent = ACCENT[tone];
 
   return (
-    <article
-      className={`group relative flex gap-4 overflow-hidden rounded-3xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-200 hover:shadow-lg hover:shadow-slate-200/50 ${
+    <button type="button" onClick={() => onOpen(e)}
+      className={`group relative flex w-full gap-4 overflow-hidden rounded-3xl border border-slate-100 bg-white p-5 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-200 hover:shadow-lg hover:shadow-slate-200/50 ${
         past ? 'opacity-60 grayscale-[0.3]' : ''
       }`}
     >
@@ -67,11 +68,12 @@ function EventCard({ e, past }) {
           </p>
         )}
       </div>
-    </article>
+    </button>
   );
 }
 
 export default function StudentEvents() {
+  const [selectedEvent, setSelectedEvent] = useState(null);
   const { data, loading } = useFetch('/student/events');
   if (loading) return <SectionLoader />;
 
@@ -110,7 +112,7 @@ export default function StudentEvents() {
         ) : (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {upcoming.map((e) => (
-              <EventCard key={e._id} e={e} />
+              <EventCard key={e._id} e={e} onOpen={setSelectedEvent} />
             ))}
           </div>
         )}
@@ -133,8 +135,17 @@ export default function StudentEvents() {
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {past.map((e) => (
-              <EventCard key={e._id} e={e} past />
+              <EventCard key={e._id} e={e} past onOpen={setSelectedEvent} />
             ))}
+          </div>
+        </div>
+      )}
+      {selectedEvent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="event-detail-title" onClick={() => setSelectedEvent(null)}>
+          <div className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4"><div><Badge tone={TONE[selectedEvent.category] || 'slate'}>{selectedEvent.category || 'Event'}</Badge><h2 id="event-detail-title" className="mt-3 text-xl font-bold text-slate-800">{selectedEvent.title}</h2></div><button type="button" onClick={() => setSelectedEvent(null)} aria-label="Close details" className="rounded-full p-2 text-slate-500 hover:bg-slate-100"><X size={18}/></button></div>
+            <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-600">{selectedEvent.description || 'No additional description available.'}</p>
+            <div className="mt-5 space-y-2 text-sm text-slate-500"><p><strong className="text-slate-700">Date:</strong> {new Date(selectedEvent.date).toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' })}</p>{selectedEvent.venue && <p><strong className="text-slate-700">Venue:</strong> {selectedEvent.venue}</p>}</div>
           </div>
         </div>
       )}

@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Camera, Loader2, Trash2 } from 'lucide-react';
-import { useAuth } from '../../features/auth/context/AuthContext';
-import { removeAvatar, uploadAvatar } from '../../features/auth/service/auth.api';
+import { useAuth } from '../../features/auth/hooks/useAuth';
+import { removeAvatar, uploadAvatar } from '../../features/auth/services/auth.api';
 import Avatar from './Avatar';
 
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];

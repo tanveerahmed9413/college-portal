@@ -15,7 +15,7 @@ import PersonCell from '../../../shared/components/PersonCell';
 import EmptyState from '../../../shared/components/EmptyState';
 import { SectionLoader } from '../../../shared/components/Loader';
 import { fmtDate, fmtDateTime } from '../../../utils/format';
-import { gradeSubmission } from '../service/teacher.api';
+import { gradeSubmission } from '../services/teacher.api';
 import { fileUrl } from '../../../utils/file';
 
 const STAT_TONES = {

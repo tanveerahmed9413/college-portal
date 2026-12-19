@@ -22,6 +22,7 @@ export default function DataTable({
   emptyTitle = 'No records found',
   emptyText,
   rowClass,
+  onRowClick,
   server, // server side mode: { page, pages, total, pageSize, onPage, onPageSize, search, onSearch }
 }) {
   const [localQ, setLocalQ] = useState('');
@@ -117,7 +118,8 @@ export default function DataTable({
               {slice.map((row, i) => (
                 <tr
                   key={row._id || row.id || i}
-                  className={`transition-colors hover:bg-indigo-50/30 ${
+                  onClick={(event) => { if (onRowClick && !event.target.closest('button, a, input, select, textarea')) onRowClick(row); }}
+                  className={`transition-colors hover:bg-indigo-50/30 ${onRowClick ? 'cursor-pointer' : ''} ${
                     rowClass ? rowClass(row) : ''
                   }`}
                 >
