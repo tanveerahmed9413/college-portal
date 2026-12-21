@@ -66,10 +66,11 @@ export default function StudyMaterials() {
       </div>
 
       {/* subject filter pills */}
-      <div className="flex flex-wrap items-center gap-2">
+            {/* subject filter pills — scrollable on mobile */}
+      <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
         <button
           onClick={() => setSubject('')}
-          className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+          className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
             subject === ''
               ? 'bg-slate-800 text-white shadow-sm'
               : 'bg-white text-slate-500 ring-1 ring-slate-100 hover:ring-slate-200 hover:text-slate-700'
@@ -84,7 +85,7 @@ export default function StudyMaterials() {
             <button
               key={s._id}
               onClick={() => setSubject(s._id)}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+              className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
                 active
                   ? 'bg-indigo-500 text-white shadow-sm shadow-indigo-200'
                   : 'bg-white text-slate-500 ring-1 ring-slate-100 hover:ring-indigo-200 hover:text-indigo-600'

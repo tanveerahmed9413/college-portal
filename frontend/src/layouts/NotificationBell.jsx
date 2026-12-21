@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Bell, CheckCheck, Inbox } from 'lucide-react';
-import { fmtDateTime } from '../utils/format';
-import { getNotifications, markAllRead } from '../shared/services/notification.api';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { Bell, CheckCheck, Inbox } from "lucide-react";
+import { fmtDateTime } from "../utils/format";
+import {
+  getNotifications,
+  markAllRead,
+} from "../shared/services/notification.api";
 
 export default function NotificationBell({ role }) {
   const [open, setOpen] = useState(false);
@@ -29,8 +32,8 @@ export default function NotificationBell({ role }) {
   useEffect(() => {
     const close = (e) =>
       ref.current && !ref.current.contains(e.target) && setOpen(false);
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
   }, []);
 
   const readAll = async () => {
@@ -45,21 +48,23 @@ export default function NotificationBell({ role }) {
         onClick={() => setOpen((o) => !o)}
         className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-all ${
           open
-            ? 'bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100'
-            : 'text-slate-500 hover:bg-indigo-50/60 hover:text-indigo-600'
+            ? "bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100"
+            : "text-slate-500 hover:bg-indigo-50/60 hover:text-indigo-600"
         }`}
         aria-label="Notifications"
       >
         <Bell size={18} />
         {unread > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-            {unread > 9 ? '9+' : unread}
+            {unread > 9 ? "9+" : unread}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-96 animate-scale-in overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-lg shadow-slate-200/70">
+        <div
+          className="absolute right-0 top-full z-50 mt-2 w-[calc(100vw-24px)] max-w-96 sm:w-96 animate-scale-in overflow-hidden rounded-2xl sm:rounded-3xl  border border-slate-100 bg-white shadow-lg shadow-slate-200/70"
+        >
           {/* header strip */}
           <div className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-br from-indigo-50/70 via-white to-violet-50/40 px-4 py-3">
             <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-indigo-100/50 blur-2xl" />
@@ -69,7 +74,9 @@ export default function NotificationBell({ role }) {
                 <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-white ring-1 ring-indigo-100">
                   <Bell size={13} className="text-indigo-500" />
                 </div>
-                <p className="text-sm font-bold text-slate-800">Notifications</p>
+                <p className="text-sm font-bold text-slate-800">
+                  Notifications
+                </p>
                 {unread > 0 && (
                   <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-600 ring-1 ring-rose-100">
                     {unread}
@@ -108,23 +115,23 @@ export default function NotificationBell({ role }) {
                   key={n._id}
                   className={`flex items-start gap-3 border-b border-slate-100/70 px-4 py-3 transition-colors last:border-b-0 ${
                     n.read
-                      ? 'bg-white hover:bg-slate-50/70'
-                      : 'bg-indigo-50/40 hover:bg-indigo-50/60'
+                      ? "bg-white hover:bg-slate-50/70"
+                      : "bg-indigo-50/40 hover:bg-indigo-50/60"
                   }`}
                 >
                   <span
                     className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
                       n.read
-                        ? 'bg-slate-200'
-                        : 'bg-indigo-500 ring-2 ring-indigo-100'
+                        ? "bg-slate-200"
+                        : "bg-indigo-500 ring-2 ring-indigo-100"
                     }`}
                   />
                   <div className="min-w-0 flex-1">
                     <p
                       className={`text-sm leading-snug ${
                         n.read
-                          ? 'font-medium text-slate-600'
-                          : 'font-bold text-slate-800'
+                          ? "font-medium text-slate-600"
+                          : "font-bold text-slate-800"
                       }`}
                     >
                       {n.title}
@@ -144,7 +151,7 @@ export default function NotificationBell({ role }) {
           </div>
 
           {/* footer — view all */}
-          {role === 'student' && (
+          {role === "student" && (
             <Link
               to="/student/notifications"
               onClick={() => setOpen(false)}
