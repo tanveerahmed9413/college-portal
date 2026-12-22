@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
-  Save, ClipboardList, CheckCircle2, Users, BookOpen, Loader2, Pencil,
+  Save,
+  ClipboardList,
+  CheckCircle2,
+  Users,
+  BookOpen,
+  Loader2,
+  Pencil,
 } from 'lucide-react';
 import useFetch from '../../../shared/hooks/useFetch';
 import PageHeader from '../../../shared/components/PageHeader';
@@ -97,8 +103,8 @@ export default function InternalMarks() {
         </div>
       ) : (
         <>
-          {/* EXAM CONFIG */}
-          <div className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm">
+          {/* ===== EXAM CONFIG ===== */}
+          <div className="rounded-3xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
             <div className="mb-4 flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 ring-1 ring-emerald-100">
                 <Pencil size={14} className="text-emerald-500" />
@@ -106,19 +112,19 @@ export default function InternalMarks() {
               <h3 className="text-sm font-bold text-slate-800">Exam configuration</h3>
             </div>
 
-            {/* exam type segmented control */}
+            {/* exam type segmented control — scrollable on mobile */}
             <div>
               <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Exam type
               </p>
-              <div className="inline-flex flex-wrap gap-1 rounded-full bg-slate-100/70 p-1">
+              <div className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-slate-100/70 p-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 {EXAMS.map((e) => {
                   const active = examType === e.value;
                   return (
                     <button
                       key={e.value}
                       onClick={() => setExamType(e.value)}
-                      className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                      className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-all sm:px-4 ${
                         active
                           ? 'bg-indigo-500 text-white shadow-sm shadow-indigo-200'
                           : 'text-slate-500 hover:bg-white hover:text-indigo-600'
@@ -131,9 +137,9 @@ export default function InternalMarks() {
               </div>
             </div>
 
-            {/* max marks + progress */}
-            <div className="mt-5 flex flex-wrap items-end gap-5">
-              <div>
+            {/* max marks + progress — stack on mobile */}
+            <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
+              <div className="shrink-0">
                 <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   Maximum marks
                 </p>
@@ -149,7 +155,7 @@ export default function InternalMarks() {
                 </div>
               </div>
 
-              <div className="min-w-[200px] flex-1">
+              <div className="w-full sm:min-w-[200px] sm:flex-1">
                 <div className="mb-2 flex items-center justify-between">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                     Progress
@@ -173,7 +179,7 @@ export default function InternalMarks() {
             </div>
           </div>
 
-          {/* STUDENT MARKS LIST */}
+          {/* ===== STUDENT MARKS LIST ===== */}
           {loading ? (
             <SectionLoader />
           ) : list.length === 0 ? (
@@ -186,8 +192,7 @@ export default function InternalMarks() {
             </div>
           ) : (
             <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
-              {/* list header */}
-              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/40 px-5 py-3.5">
+              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/40 px-4 py-3.5 sm:px-5">
                 <div className="flex items-center gap-2">
                   <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 ring-1 ring-indigo-100">
                     <Users size={15} className="text-indigo-500" />
@@ -206,9 +211,12 @@ export default function InternalMarks() {
                   return (
                     <li
                       key={r.student}
-                      className="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-indigo-50/30"
+                      className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-indigo-50/30 sm:px-5"
                     >
-                      <PersonCell name={r.name} sub={r.rollNo} />
+                      {/* name — truncate on mobile so input stays accessible */}
+                      <div className="min-w-0 flex-1">
+                        <PersonCell name={r.name} sub={r.rollNo} />
+                      </div>
 
                       <div className="flex shrink-0 items-center gap-2">
                         <div
@@ -220,10 +228,11 @@ export default function InternalMarks() {
                         >
                           <input
                             type="number"
+                            inputMode="decimal"
                             min={0}
                             max={maxMarks}
                             step="0.5"
-                            className={`w-20 bg-transparent px-2 py-1 text-center text-sm font-bold focus:outline-none ${
+                            className={`w-16 bg-transparent px-2 py-1 text-center text-base font-bold focus:outline-none sm:w-20 sm:text-sm ${
                               has ? 'text-indigo-700' : 'text-slate-700'
                             }`}
                             placeholder="—"
@@ -246,12 +255,12 @@ export default function InternalMarks() {
             </div>
           )}
 
-          {/* STICKY SAVE BAR */}
+          {/* ===== STICKY SAVE BAR ===== */}
           {!loading && list.length > 0 && (
-            <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-full border border-slate-200 bg-white/90 px-5 py-3 shadow-lg shadow-slate-200/70 backdrop-blur-md">
-              <div className="flex items-center gap-3">
+            <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white/90 px-4 py-3 shadow-lg shadow-slate-200/70 backdrop-blur-md sm:rounded-full sm:px-5">
+              <div className="flex min-w-0 items-center gap-3">
                 <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-full ${progressTone.bg} ring-1 ${progressTone.ring}`}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${progressTone.bg} ring-1 ${progressTone.ring}`}
                 >
                   {complete ? (
                     <CheckCircle2 size={15} className={progressTone.text} />
@@ -259,11 +268,11 @@ export default function InternalMarks() {
                     <Pencil size={14} className={progressTone.text} />
                   )}
                 </div>
-                <div className="leading-tight">
-                  <p className="text-xs font-bold text-slate-800">
+                <div className="min-w-0 leading-tight">
+                  <p className="truncate text-xs font-bold text-slate-800">
                     {filled} of {total} filled
                   </p>
-                  <p className="text-[10px] text-slate-400">
+                  <p className="truncate text-[10px] text-slate-400">
                     {complete
                       ? 'All marks entered — ready to save'
                       : total - filled > 0
@@ -276,7 +285,7 @@ export default function InternalMarks() {
               <button
                 onClick={save}
                 disabled={saving || !list.length}
-                className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500 px-5 py-2.5 text-xs font-semibold text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-60 sm:px-5"
               >
                 {saving ? (
                   <>
@@ -284,7 +293,7 @@ export default function InternalMarks() {
                   </>
                 ) : (
                   <>
-                    <Save size={14} /> Save marks
+                    <Save size={14} /> Save
                   </>
                 )}
               </button>

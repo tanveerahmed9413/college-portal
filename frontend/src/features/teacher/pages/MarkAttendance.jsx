@@ -2,8 +2,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
-  CheckCheck, XCircle, Lock, Save, CalendarDays, Users,
-  ArrowRight, Loader2, Clock3, Trees,
+  CheckCheck,
+  XCircle,
+  Lock,
+  Save,
+  CalendarDays,
+  Users,
+  ArrowRight,
+  Loader2,
+  Clock3,
+  Trees,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import useFetch from '../../../shared/hooks/useFetch';
 import PageHeader from '../../../shared/components/PageHeader';
@@ -45,6 +55,14 @@ const OPTIONS = [
     stat: { bg: 'bg-violet-50', ring: 'ring-violet-100', icon: 'text-violet-500', value: 'text-violet-600', Icon: Trees },
   },
 ];
+
+// Safe day add (UTC based — DST-safe)
+const addDays = (dateStr, delta) => {
+  if (!dateStr) return dateStr;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + delta));
+  return dt.toISOString().slice(0, 10);
+};
 
 export default function MarkAttendance() {
   const [subject, setSubject] = useState('');
@@ -95,9 +113,7 @@ export default function MarkAttendance() {
   const loading = loadingStudents || loadingSheet;
   const totalStudents = students?.length || 0;
   const markedCount = totalStudents;
-
-  const dateInputClass =
-    'inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 transition-all focus-within:ring-2 focus-within:ring-indigo-300';
+  const isToday = date === todayStr();
 
   return (
     <div className="space-y-6">
@@ -107,22 +123,73 @@ export default function MarkAttendance() {
         badge="Attendance"
         tone="emerald"
         icon={CheckCheck}
-        actions={
-          <>
-            <SubjectPicker value={subject} onChange={setSubject} />
-            <label className={dateInputClass}>
-              <CalendarDays size={14} className="text-indigo-400" />
-              <input
-                type="date"
-                className="bg-transparent text-xs font-semibold text-slate-600 focus:outline-none"
-                value={date}
-                max={todayStr()}
-                onChange={(e) => setDate(e.target.value)}
-              />
-            </label>
-          </>
-        }
       />
+
+      {/* ============ TOOLBAR: subject + date ============ */}
+      <div className="relative overflow-hidden rounded-3xl border border-slate-100 bg-gradient-to-br from-emerald-50/50 via-white to-indigo-50/40 p-4 shadow-sm sm:p-5">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-emerald-100/50 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-12 -left-8 h-28 w-28 rounded-full bg-indigo-100/40 blur-2xl" />
+
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
+          {/* subject */}
+          <div className="min-w-0 flex-1">
+            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Subject
+            </label>
+            <SubjectPicker value={subject} onChange={setSubject} />
+          </div>
+
+          {/* date */}
+          <div className="min-w-0">
+            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Date
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setDate(addDays(date, -1))}
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                  title="Previous day"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+
+                <label className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700">
+                  <CalendarDays size={14} className="shrink-0 text-indigo-400" />
+                  <input
+                    type="date"
+                    className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none"
+                    value={date}
+                    max={todayStr()}
+                    onChange={(e) => setDate(e.target.value)}
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => setDate(addDays(date, 1))}
+                  disabled={isToday}
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-500"
+                  title="Next day"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+
+              {!isToday && (
+                <button
+                  type="button"
+                  onClick={() => setDate(todayStr())}
+                  className="rounded-full bg-indigo-50 px-3 py-1.5 text-[11px] font-semibold text-indigo-600 ring-1 ring-indigo-100 transition-colors hover:bg-indigo-100"
+                >
+                  Today
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
 
       {!subject ? (
         <div className="rounded-3xl border border-dashed border-slate-200 bg-white/70 p-10">
@@ -272,9 +339,11 @@ export default function MarkAttendance() {
               {students.map((s) => (
                 <li
                   key={s._id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-indigo-50/30"
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-indigo-50/30 sm:px-5"
                 >
-                  <PersonCell name={s.user?.name} sub={s.rollNo} />
+                  <div className="min-w-0">
+                    <PersonCell name={s.user?.name} sub={s.rollNo} />
+                  </div>
 
                   <div className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100/70 p-1">
                     {OPTIONS.map((o) => {
@@ -286,7 +355,7 @@ export default function MarkAttendance() {
                           onClick={() =>
                             setMarks((m) => ({ ...m, [s._id]: o.value }))
                           }
-                          className={`h-8 min-w-[32px] rounded-full px-2.5 text-[11px] font-bold transition-all ${
+                          className={`h-8 min-w-[30px] rounded-full px-2 text-[11px] font-bold transition-all sm:min-w-[32px] sm:px-2.5 ${
                             active
                               ? o.active
                               : 'text-slate-400 hover:bg-white hover:text-slate-700'
@@ -303,17 +372,17 @@ export default function MarkAttendance() {
           </div>
 
           {/* STICKY SAVE BAR */}
-          <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-full border border-slate-200 bg-white/90 px-5 py-3 shadow-lg shadow-slate-200/70 backdrop-blur-md">
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 ring-1 ring-emerald-100">
+          <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-full border border-slate-200 bg-white/90 px-4 py-3 shadow-lg shadow-slate-200/70 backdrop-blur-md sm:px-5">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 ring-1 ring-emerald-100">
                 <CheckCheck size={15} className="text-emerald-500" />
               </div>
-              <div className="leading-tight">
-                <p className="text-xs font-bold text-slate-800">
+              <div className="min-w-0 leading-tight">
+                <p className="truncate text-xs font-bold text-slate-800">
                   {markedCount} of {totalStudents} marked
                 </p>
-                <p className="text-[10px] text-slate-400">
-                  {counts.present} present · {counts.absent} absent ·{' '}
+                <p className="truncate text-[10px] text-slate-400">
+                  {fmtDate(date)} · {counts.present} present · {counts.absent} absent ·{' '}
                   {counts.late} late · {counts.leave} leave
                 </p>
               </div>
@@ -322,7 +391,7 @@ export default function MarkAttendance() {
             <button
               onClick={save}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500 px-5 py-2.5 text-xs font-semibold text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-60 sm:px-5"
             >
               {saving ? (
                 <>
@@ -330,7 +399,7 @@ export default function MarkAttendance() {
                 </>
               ) : (
                 <>
-                  <Save size={14} /> Save attendance ({totalStudents})
+                  <Save size={14} /> Save ({totalStudents})
                 </>
               )}
             </button>
